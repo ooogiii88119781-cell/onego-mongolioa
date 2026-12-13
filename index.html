@@ -374,7 +374,25 @@ function toggleLogin(){
 
 }
 
-async function login(){
+async function sendResetEmail(){
+  const email=document.getElementById("email").value.trim();
+  const msg=document.getElementById("loginMessage");
+
+  if(!email){
+    msg.textContent="Эхлээд имэйл хаягаа оруулна уу.";
+    return;
+  }
+
+  msg.textContent="Имэйл илгээж байна...";
+
+  const {error}=await db.auth.resetPasswordForEmail(email,{
+    redirectTo:"https://ooogiii88119781-cell.github.io/onego-mongolioa/"
+  });
+
+  msg.textContent=error
+    ?"Алдаа: "+error.message
+    :"Нууц үг солих холбоос имэйлээр илгээгдлээ.";
+}
 
   const email=document.getElementById("email").value.trim();
 

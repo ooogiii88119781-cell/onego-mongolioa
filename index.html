@@ -132,13 +132,27 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radiu
 
     <input id="password" type="password" placeholder="Нууц үг">
 
-   <button onclick="login()">Нэвтрэх</button>
+    <button onclick="login()">Нэвтрэх</button>
 
-<button class="secondary" onclick="sendResetEmail()">Нууц үг мартсан?</button>
+    <button class="secondary" onclick="sendResetEmail()">Нууц үг мартсан?</button>
 
-<button class="secondary" onclick="toggleLogin()">Хаах</button>
+    <button class="secondary" onclick="toggleLogin()">Хаах</button>
 
     <p id="loginMessage" class="small"></p>
+
+  </div>
+
+  <div class="panel hidden" id="recoveryPanel">
+
+    <h3>🔐 Шинэ нууц үг тохируулах</h3>
+
+    <input id="resetNewPassword" type="password" placeholder="Шинэ нууц үг">
+
+    <input id="resetConfirmPassword" type="password" placeholder="Шинэ нууц үг давтах">
+
+    <button onclick="resetRecoveredPassword()">Нууц үг хадгалах</button>
+
+    <p id="recoveryMessage" class="small"></p>
 
   </div>
 
@@ -149,31 +163,17 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radiu
       <h3>Админ удирдлага</h3>
 
       <p id="adminEmail"></p>
-<div class="panel">
 
-  <h3>🔐 Админ нууц үг солих</h3>
+      <h3>🔐 Админ нууц үг солих</h3>
 
-  <input id="oldPassword" type="password"
+      <input id="newPassword" type="password" placeholder="Шинэ нууц үг">
 
-    placeholder="Одоогийн нууц үг">
+      <input id="confirmPassword" type="password" placeholder="Шинэ нууц үг давтах">
 
-  <input id="newPassword" type="password"
+      <button onclick="changeAdminPassword()">Нууц үг солих</button>
 
-    placeholder="Шинэ нууц үг">
+      <p id="passwordMessage" class="small"></p>
 
-  <input id="confirmPassword" type="password"
-
-    placeholder="Шинэ нууц үг давтах">
-
-  <button onclick="changeAdminPassword()">
-
-    Нууц үг солих
-
-  </button>
-
-  <p id="passwordMessage" class="small"></p>
-
-</div>
       <button class="secondary" onclick="logout()">Гарах</button>
 
     </div>
@@ -281,6 +281,8 @@ let categoryFilter="all";
 let editingId=null;
 
 let isAdmin=false;
+
+let isRecovery=false;
 
 function safe(v){
 
@@ -399,24 +401,36 @@ function toggleLogin(){
 }
 
 async function sendResetEmail(){
+
   const email=document.getElementById("email").value.trim();
+
   const msg=document.getElementById("loginMessage");
 
   if(!email){
+
     msg.textContent="Эхлээд имэйл хаягаа оруулна уу.";
+
     return;
+
   }
 
   msg.textContent="Имэйл илгээж байна...";
 
   const {error}=await db.auth.resetPasswordForEmail(email,{
+
     redirectTo:"https://ooogiii88119781-cell.github.io/onego-mongolioa/"
+
   });
 
   msg.textContent=error
+
     ?"Алдаа: "+error.message
+
     :"Нууц үг солих холбоос имэйлээр илгээгдлээ.";
+
 }
+
+async function login(){
 
   const email=document.getElementById("email").value.trim();
 
@@ -442,7 +456,15 @@ async function sendResetEmail(){
 
 async function checkAdmin(){
 
-  const {data}=await db.auth.getSession();
+  const {data,error}=await db.auth.getSession();
+
+  if(error){
+
+    console.error(error);
+
+    return;
+
+  }
 
   const user=data.session?.user;
 
@@ -452,7 +474,7 @@ async function checkAdmin(){
 
   document.getElementById("adminEmail").textContent=user?.email||"";
 
-  if(!isAdmin&&user){
+  if(!isAdmin&&user&&!isRecovery){
 
     document.getElementById("loginMessage").textContent="Админ эрхгүй хэрэглэгч байна.";
 
@@ -465,6 +487,116 @@ async function checkAdmin(){
   }
 
   renderProducts();
+
+}
+
+async function changeAdminPassword(){
+
+  if(!isAdmin)return;
+
+  const newPass=document.getElementById("newPassword").value;
+
+  const confirmPass=document.getElementById("confirmPassword").value;
+
+  const msg=document.getElementById("passwordMessage");
+
+  if(!newPass||!confirmPass){
+
+    msg.textContent="Бүх талбарыг бөглөнө үү.";
+
+    return;
+
+  }
+
+  if(newPass.length<8){
+
+    msg.textContent="Нууц үг 8-аас дээш тэмдэгт байна.";
+
+    return;
+
+  }
+
+  if(newPass!==confirmPass){
+
+    msg.textContent="Шинэ нууц үг таарахгүй байна.";
+
+    return;
+
+  }
+
+  msg.textContent="Нууц үг шинэчилж байна...";
+
+  const {error}=await db.auth.updateUser({password:newPass});
+
+  if(error){
+
+    msg.textContent="Алдаа: "+error.message;
+
+    return;
+
+  }
+
+  msg.textContent="Нууц үг амжилттай солигдлоо!";
+
+  document.getElementById("newPassword").value="";
+
+  document.getElementById("confirmPassword").value="";
+
+}
+
+async function resetRecoveredPassword(){
+
+  const newPass=document.getElementById("resetNewPassword").value;
+
+  const confirmPass=document.getElementById("resetConfirmPassword").value;
+
+  const msg=document.getElementById("recoveryMessage");
+
+  if(!newPass||!confirmPass){
+
+    msg.textContent="Бүх талбарыг бөглөнө үү.";
+
+    return;
+
+  }
+
+  if(newPass.length<8){
+
+    msg.textContent="Нууц үг 8-аас дээш тэмдэгт байна.";
+
+    return;
+
+  }
+
+  if(newPass!==confirmPass){
+
+    msg.textContent="Нууц үг таарахгүй байна.";
+
+    return;
+
+  }
+
+  msg.textContent="Нууц үг шинэчилж байна...";
+
+  const {error}=await db.auth.updateUser({password:newPass});
+
+  if(error){
+
+    msg.textContent="Алдаа: "+error.message;
+
+    return;
+
+  }
+
+  isRecovery=false;
+
+  document.getElementById("recoveryPanel").classList.add("hidden");
+
+  document.getElementById("loginPanel").classList.remove("hidden");
+
+  document.getElementById("loginMessage").textContent="Нууц үг амжилттай шинэчлэгдлээ. Шинэ нууц үгээрээ нэвтэрнэ үү.";
+
+  await db.auth.signOut();
 
 }
 
@@ -713,6 +845,16 @@ function resetForm(){
 }
 
 db.auth.onAuthStateChange((event,session)=>{
+
+  if(event==="PASSWORD_RECOVERY"){
+
+    isRecovery=true;
+
+    document.getElementById("loginPanel").classList.add("hidden");
+
+    document.getElementById("recoveryPanel").classList.remove("hidden");
+
+  }
 
   if(event==="SIGNED_IN"||event==="SIGNED_OUT"||event==="TOKEN_REFRESHED"){
 

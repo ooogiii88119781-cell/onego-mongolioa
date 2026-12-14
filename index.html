@@ -149,7 +149,31 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radiu
       <h3>Админ удирдлага</h3>
 
       <p id="adminEmail"></p>
+<div class="panel">
 
+  <h3>🔐 Админ нууц үг солих</h3>
+
+  <input id="oldPassword" type="password"
+
+    placeholder="Одоогийн нууц үг">
+
+  <input id="newPassword" type="password"
+
+    placeholder="Шинэ нууц үг">
+
+  <input id="confirmPassword" type="password"
+
+    placeholder="Шинэ нууц үг давтах">
+
+  <button onclick="changeAdminPassword()">
+
+    Нууц үг солих
+
+  </button>
+
+  <p id="passwordMessage" class="small"></p>
+
+</div>
       <button class="secondary" onclick="logout()">Гарах</button>
 
     </div>

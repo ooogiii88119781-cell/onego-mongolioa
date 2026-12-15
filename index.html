@@ -2,6 +2,8 @@
 
 
 
+
+
 <!DOCTYPE html>
 
 <html lang="mn">
@@ -73,6 +75,8 @@ label{display:block;font-size:15px;margin-top:8px}
 .danger{background:#b3261e}
 
 #adminPanel{display:none}
+
+#adminSection{display:none}
 
 .bottom{position:fixed;bottom:0;left:0;right:0;background:white;padding:14px 5px;display:flex;justify-content:space-around;z-index:10;border-top:1px solid #eee}
 
@@ -150,7 +154,7 @@ label{display:block;font-size:15px;margin-top:8px}
 
 </section>
 
-<section class="section">
+<section class="section" id="adminSection">
 
   <div class="panel hidden" id="loginPanel">
 
@@ -164,7 +168,7 @@ label{display:block;font-size:15px;margin-top:8px}
 
     <button class="secondary" onclick="sendResetEmail()">Нууц үг мартсан?</button>
 
-    <button class="secondary" onclick="toggleLogin()">Хаах</button>
+    <button class="secondary" onclick="showTab('home')">Хаах</button>
 
     <p id="loginMessage" class="small"></p>
 
@@ -286,13 +290,13 @@ label{display:block;font-size:15px;margin-top:8px}
 
 <div class="bottom">
 
-  <a href="#">🏠 Нүүр</a>
+  <a href="#" onclick="showTab('home');return false;">🏠 Нүүр</a>
 
-  <a href="#products">🛍️ Шоп</a>
+  <a href="#" onclick="showTab('shop');return false;">🛍️ Шоп</a>
 
-  <a href="#products">👥 Групп</a>
+  <a href="#" onclick="showTab('group');return false;">👥 Групп</a>
 
-  <a href="#adminPanel">⚙️ Админ</a>
+  <a href="#" onclick="showTab('admin');return false;">⚙️ Админ</a>
 
 </div>
 
@@ -314,6 +318,8 @@ let isAdmin=false;
 
 let isRecovery=false;
 
+let activeTab="home";
+
 function safe(v){
 
   return String(v??"").replace(/[&<>"']/g,c=>({
@@ -321,6 +327,74 @@ function safe(v){
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 
   }[c]));
+
+}
+
+function showTab(tab){
+
+  activeTab=tab;
+
+  const section=document.getElementById("adminSection");
+
+  const loginPanel=document.getElementById("loginPanel");
+
+  const recoveryPanel=document.getElementById("recoveryPanel");
+
+  const adminPanel=document.getElementById("adminPanel");
+
+  if(tab==="admin"){
+
+    section.style.display="block";
+
+    if(isRecovery){
+
+      loginPanel.classList.add("hidden");
+
+      recoveryPanel.classList.remove("hidden");
+
+      adminPanel.style.display="none";
+
+    }else if(isAdmin){
+
+      loginPanel.classList.add("hidden");
+
+      recoveryPanel.classList.add("hidden");
+
+      adminPanel.style.display="block";
+
+    }else{
+
+      adminPanel.style.display="none";
+
+      recoveryPanel.classList.add("hidden");
+
+      loginPanel.classList.remove("hidden");
+
+    }
+
+    section.scrollIntoView({behavior:"smooth",block:"start"});
+
+  }else{
+
+    section.style.display="none";
+
+    if(tab==="shop"||tab==="group"){
+
+      document.getElementById("products").scrollIntoView({
+
+        behavior:"smooth",
+
+        block:"start"
+
+      });
+
+    }else{
+
+      window.scrollTo({top:0,behavior:"smooth"});
+
+    }
+
+  }
 
 }
 
@@ -430,7 +504,7 @@ function setCategory(cat,button){
 
 function toggleLogin(){
 
-  document.getElementById("loginPanel").classList.toggle("hidden");
+  showTab("admin");
 
 }
 
@@ -486,6 +560,8 @@ async function login(){
 
   await checkAdmin();
 
+  showTab("admin");
+
 }
 
 async function checkAdmin(){
@@ -504,19 +580,25 @@ async function checkAdmin(){
 
   isAdmin=user?.app_metadata?.role==="admin";
 
-  document.getElementById("adminPanel").style.display=isAdmin?"block":"none";
-
   document.getElementById("adminEmail").textContent=user?.email||"";
 
   if(!isAdmin&&user&&!isRecovery){
 
-    document.getElementById("loginMessage").textContent="Админ эрхгүй хэрэглэгч байна.";
+    document.getElementById("loginMessage").textContent=
+
+      "Админ эрхгүй хэрэглэгч байна.";
 
     await db.auth.signOut();
 
-  }else if(isAdmin){
+  }
 
-    document.getElementById("loginPanel").classList.add("hidden");
+  if(activeTab==="admin"){
+
+    showTab("admin");
+
+  }else{
+
+    document.getElementById("adminPanel").style.display="none";
 
   }
 
@@ -628,7 +710,9 @@ async function resetRecoveredPassword(){
 
   document.getElementById("loginPanel").classList.remove("hidden");
 
-  document.getElementById("loginMessage").textContent="Нууц үг амжилттай шинэчлэгдлээ. Шинэ нууц үгээрээ нэвтэрнэ үү.";
+  document.getElementById("loginMessage").textContent=
+
+    "Нууц үг амжилттай шинэчлэгдлээ. Шинэ нууц үгээрээ нэвтэрнэ үү.";
 
   await db.auth.signOut();
 
@@ -640,7 +724,15 @@ async function logout(){
 
   isAdmin=false;
 
+  isRecovery=false;
+
   document.getElementById("adminPanel").style.display="none";
+
+  document.getElementById("loginPanel").classList.add("hidden");
+
+  document.getElementById("recoveryPanel").classList.add("hidden");
+
+  showTab("home");
 
   renderProducts();
 
@@ -828,7 +920,9 @@ async function saveProduct(){
 
   if(result.error){
 
-    document.getElementById("adminMessage").textContent="Хадгалахад алдаа: "+result.error.message;
+    document.getElementById("adminMessage").textContent=
+
+      "Хадгалахад алдаа: "+result.error.message;
 
     return;
 
@@ -873,6 +967,8 @@ function editProduct(id){
   document.getElementById("stock").value=p.stock||0;
 
   document.getElementById("sourceUrl").value=p.src_url||"";
+
+  showTab("admin");
 
   document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});
 
@@ -924,7 +1020,11 @@ db.auth.onAuthStateChange((event,session)=>{
 
     isRecovery=true;
 
+    showTab("admin");
+
     document.getElementById("loginPanel").classList.add("hidden");
+
+    document.getElementById("adminPanel").style.display="none";
 
     document.getElementById("recoveryPanel").classList.remove("hidden");
 

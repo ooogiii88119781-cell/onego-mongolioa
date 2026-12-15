@@ -1,5 +1,7 @@
 
 
+
+
 <!DOCTYPE html>
 
 <html lang="mn">
@@ -18,45 +20,53 @@
 
 *{box-sizing:border-box}
 
-body{margin:0;background:#f5f5f5;color:#222;font-family:Arial,sans-serif}
+body{margin:0;background:#f5f5f5;color:#222;font-family:Arial,sans-serif;padding-bottom:75px}
 
-header{background:white;padding:15px;position:sticky;top:0;z-index:5}
+header{background:white;padding:18px 15px;position:sticky;top:0;z-index:5}
 
-.logo{font-size:25px;font-weight:bold;color:#e53935}
+.logo{font-size:27px;font-weight:bold;color:#e53935}
 
 .logo span{color:#333}
 
-button{border:0;border-radius:8px;padding:11px;background:#e53935;color:white;cursor:pointer}
+button{border:0;border-radius:9px;padding:12px 15px;background:#e53935;color:white;cursor:pointer;font-size:15px}
 
-input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin:6px 0 12px;font-size:15px}
+button:disabled{opacity:.6;cursor:wait}
 
-.search{margin-top:12px}
+input,select,textarea{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;margin:7px 0 14px;font-size:16px;background:white}
+
+textarea{min-height:90px;resize:vertical}
+
+label{display:block;font-size:15px;margin-top:8px}
+
+.search{margin-top:14px}
 
 .banner{margin:12px;background:#e53935;color:white;padding:20px;border-radius:14px}
 
 .section{padding:12px}
 
-.categories{display:flex;gap:8px;overflow:auto}
+.categories{display:flex;gap:8px;overflow:auto;padding-bottom:8px}
 
 .categories button{background:white;color:#333;white-space:nowrap}
 
-.products{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.categories button.active{background:#e53935;color:white}
 
-.card,.panel{background:white;border-radius:12px;padding:12px;margin-bottom:12px;overflow:hidden}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 
-.photo{height:130px;background:#eee;display:flex;align-items:center;justify-content:center}
+.card,.panel{background:white;border-radius:13px;padding:13px;margin-bottom:12px;overflow:hidden}
 
-.photo img{width:100%;height:130px;object-fit:contain}
+.photo{height:145px;background:#eee;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+
+.photo img{width:100%;height:145px;object-fit:contain}
 
 .card h4{font-size:15px;margin:10px 0}
 
-.price{color:#e53935;font-weight:bold}
+.price{color:#e53935;font-weight:bold;font-size:17px}
 
-.small{font-size:12px;color:#777}
+.small{font-size:13px;color:#777;line-height:1.5}
 
 .actions{display:flex;gap:6px;margin-top:10px}
 
-.actions button{flex:1}
+.actions button{flex:1;padding:9px 5px}
 
 .secondary{background:#555}
 
@@ -64,11 +74,27 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radiu
 
 #adminPanel{display:none}
 
-.bottom{position:sticky;bottom:0;background:white;padding:12px;display:flex;justify-content:space-around}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:white;padding:14px 5px;display:flex;justify-content:space-around;z-index:10;border-top:1px solid #eee}
 
-.bottom a{color:#333;text-decoration:none;font-size:13px}
+.bottom a{color:#333;text-decoration:none;font-size:14px}
 
 .hidden{display:none!important}
+
+.message{font-size:14px;line-height:1.5;margin:8px 0 14px;overflow-wrap:anywhere}
+
+.import-message{background:#f7f7f7;border-radius:8px;padding:10px;min-height:12px}
+
+.panel h3{margin-top:8px}
+
+.empty{grid-column:1/-1;padding:20px;background:white;border-radius:10px}
+
+@media(min-width:700px){
+
+ .products{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+ header,.section{padding-left:24px;padding-right:24px}
+
+}
 
 </style>
 
@@ -100,15 +126,17 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radiu
 
   <div class="categories">
 
-    <button onclick="setCategory('all')">Бүгд</button>
+    <button class="active" onclick="setCategory('all',this)">Бүгд</button>
 
-    <button onclick="setCategory('Гэр ахуй')">Гэр ахуй</button>
+    <button onclick="setCategory('Гэр ахуй',this)">Гэр ахуй</button>
 
-    <button onclick="setCategory('Гоо сайхан')">Гоо сайхан</button>
+    <button onclick="setCategory('Гоо сайхан',this)">Гоо сайхан</button>
 
-    <button onclick="setCategory('Цахилгаан')">Цахилгаан</button>
+    <button onclick="setCategory('Цахилгаан',this)">Цахилгаан</button>
 
-    <button onclick="setCategory('Хувцас')">Хувцас</button>
+    <button onclick="setCategory('Хувцас',this)">Хувцас</button>
+
+    <button onclick="setCategory('Бусад',this)">Бусад</button>
 
   </div>
 
@@ -184,9 +212,11 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radiu
 
       <label>1688 / Pinduoduo холбоос</label>
 
-      <input id="sourceUrl" placeholder="Барааны холбоос">
+      <input id="sourceUrl" placeholder="https://qr.1688.com/...">
 
-      <button class="secondary" onclick="getProductInfo()">Холбоосоос мэдээлэл татах</button>
+      <button id="importButton" class="secondary" onclick="getProductInfo()">Холбоосоос мэдээлэл татах</button>
+
+      <p id="importMessage" class="message import-message" aria-live="polite"></p>
 
       <label>Барааны нэр</label>
 
@@ -218,15 +248,15 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radiu
 
       <label>Барааны өртөг (CNY)</label>
 
-      <input id="cost" type="number" placeholder="Юанийн үнэ">
+      <input id="cost" type="number" min="0" placeholder="Юанийн үнэ">
 
       <label>Тээврийн зардал (CNY)</label>
 
-      <input id="shipping" type="number" value="0">
+      <input id="shipping" type="number" min="0" value="0">
 
       <label>Юанийн ханш (MNT)</label>
 
-      <input id="rate" type="number" placeholder="Жишээ: 480">
+      <input id="rate" type="number" min="0" placeholder="Жишээ: 480">
 
       <label>Ашгийн хувь (%)</label>
 
@@ -234,11 +264,11 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radiu
 
       <label>Зарах үнэ (MNT)</label>
 
-      <input id="sellingPrice" type="number" placeholder="Тооцоолсон үнэ">
+      <input id="sellingPrice" type="number" min="0" placeholder="Тооцоолсон үнэ">
 
       <label>Үлдэгдэл</label>
 
-      <input id="stock" type="number" value="0">
+      <input id="stock" type="number" min="0" value="0">
 
       <button class="secondary" onclick="calculatePrice()">Үнэ тооцоолох</button>
 
@@ -340,7 +370,7 @@ function renderProducts(){
 
   if(!list.length){
 
-    area.innerHTML="<p>Одоогоор бараа алга.</p>";
+    area.innerHTML='<p class="empty">Одоогоор бараа алга.</p>';
 
     return;
 
@@ -374,9 +404,9 @@ function renderProducts(){
 
         <div class="actions">
 
-          <button class="secondary" onclick="editProduct(${p.id})">Засах</button>
+          <button class="secondary" onclick="editProduct(${Number(p.id)})">Засах</button>
 
-          <button class="danger" onclick="deleteProduct(${p.id})">Устгах</button>
+          <button class="danger" onclick="deleteProduct(${Number(p.id)})">Устгах</button>
 
         </div>`:""}
 
@@ -386,9 +416,13 @@ function renderProducts(){
 
 }
 
-function setCategory(cat){
+function setCategory(cat,button){
 
   categoryFilter=cat;
+
+  document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+
+  if(button)button.classList.add("active");
 
   renderProducts();
 
@@ -638,47 +672,83 @@ function calculatePrice(){
 
 async function getProductInfo(){
 
-  if(!isAdmin)return;
+  if(!isAdmin){
 
-  const url=document.getElementById("sourceUrl").value.trim();
-
-  if(!url){
-
-    alert("Барааны холбоос оруулна уу.");
+    alert("Админ эрх шаардлагатай.");
 
     return;
 
   }
 
-  const msg=document.getElementById("adminMessage");
+  const url=document.getElementById("sourceUrl").value.trim();
 
-  msg.textContent="Мэдээлэл татаж байна...";
+  const msg=document.getElementById("importMessage");
+
+  const button=document.getElementById("importButton");
+
+  if(!url){
+
+    msg.textContent="⚠️ Барааны холбоос оруулна уу.";
+
+    msg.style.color="#b3261e";
+
+    return;
+
+  }
+
+  msg.textContent="⏳ Мэдээлэл татаж байна...";
+
+  msg.style.color="#555";
+
+  button.disabled=true;
 
   try{
 
     const {data,error}=await db.functions.invoke("onego1688",{body:{url}});
 
-    if(error)throw error;
+    if(error){
 
-    if(!data?.success)throw new Error(data?.message||"Мэдээлэл татаж чадсангүй");
+      throw new Error(error.message||"Сервертэй холбогдож чадсангүй.");
 
-    if(data.name)document.getElementById("productName").value=data.name;
+    }
 
-    if(data.image)document.getElementById("imageUrl").value=data.image;
+    if(data?.name)document.getElementById("productName").value=data.name;
 
-    if(data.price)document.getElementById("cost").value=data.price;
+    if(data?.image)document.getElementById("imageUrl").value=data.image;
 
-    if(data.description)document.getElementById("description").value=data.description;
+    if(data?.price)document.getElementById("cost").value=data.price;
 
-    msg.textContent=data.metadata_status==="extracted"
+    if(data?.description)document.getElementById("description").value=data.description;
 
-      ?"Мэдээлэл олдлоо. Шалгаж хадгална уу."
+    if(data?.product_url)document.getElementById("sourceUrl").value=data.product_url;
 
-      :"Холбоос танигдлаа. Мэдээллийг гараар бөглөнө үү.";
+    if(data?.success){
+
+      msg.textContent="✅ Барааны мэдээлэл татагдлаа. Мэдээллээ шалгаад хадгална уу.";
+
+      msg.style.color="green";
+
+    }else{
+
+      msg.textContent="⚠️ "+(data?.message||"Барааны мэдээлэл олдсонгүй.")+
+
+        (data?.fetch_status?" ("+data.fetch_status+")":"")+
+
+        " Нэр, зураг, үнийг гараар бөглөж болно.";
+
+      msg.style.color="#b3261e";
+
+    }
 
   }catch(e){
 
-    msg.textContent="Алдаа: "+e.message;
+    msg.textContent="❌ Татахад алдаа гарлаа: "+e.message;
+
+    msg.style.color="#b3261e";
+
+  }finally{
+
+    button.disabled=false;
 
   }
 
@@ -758,7 +828,7 @@ async function saveProduct(){
 
   if(result.error){
 
-    document.getElementById("adminMessage").textContent=result.error.message;
+    document.getElementById("adminMessage").textContent="Хадгалахад алдаа: "+result.error.message;
 
     return;
 
@@ -774,7 +844,7 @@ async function saveProduct(){
 
 function editProduct(id){
 
-  const p=items.find(x=>x.id===id);
+  const p=items.find(x=>Number(x.id)===Number(id));
 
   if(!p)return;
 
@@ -804,7 +874,7 @@ function editProduct(id){
 
   document.getElementById("sourceUrl").value=p.src_url||"";
 
-  document.getElementById("adminPanel").scrollIntoView();
+  document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});
 
 }
 
@@ -841,6 +911,10 @@ function resetForm(){
   document.getElementById("margin").value=20;
 
   document.getElementById("stock").value=0;
+
+  document.getElementById("importMessage").textContent="";
+
+  document.getElementById("adminMessage").textContent="";
 
 }
 

@@ -4,6 +4,8 @@
 
 
 
+
+
 <!DOCTYPE html>
 
 <html lang="mn">
@@ -94,9 +96,9 @@ label{display:block;font-size:15px;margin-top:8px}
 
 @media(min-width:700px){
 
- .products{grid-template-columns:repeat(4,minmax(0,1fr))}
+.products{grid-template-columns:repeat(4,minmax(0,1fr))}
 
- header,.section{padding-left:24px;padding-right:24px}
+header,.section{padding-left:24px;padding-right:24px}
 
 }
 
@@ -214,9 +216,9 @@ label{display:block;font-size:15px;margin-top:8px}
 
       <h3 id="formTitle">➕ Бараа нэмэх</h3>
 
-      <label>1688 / Pinduoduo холбоос</label>
+      <label>1688 / Pinduoduo / Taobao холбоос</label>
 
-      <input id="sourceUrl" placeholder="https://qr.1688.com/...">
+      <input id="sourceUrl" placeholder="Барааны холбоос оруулна уу">
 
       <button id="importButton" class="secondary" onclick="getProductInfo()">Холбоосоос мэдээлэл татах</button>
 
@@ -382,9 +384,7 @@ function showTab(tab){
 
       document.getElementById("products").scrollIntoView({
 
-        behavior:"smooth",
-
-        block:"start"
+        behavior:"smooth",block:"start"
 
       });
 
@@ -494,7 +494,9 @@ function setCategory(cat,button){
 
   categoryFilter=cat;
 
-  document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".categories button")
+
+    .forEach(b=>b.classList.remove("active"));
 
   if(button)button.classList.add("active");
 
@@ -788,7 +790,17 @@ async function getProductInfo(){
 
   }
 
-  msg.textContent="⏳ Мэдээлэл татаж байна...";
+  // Өмнөх барааны мэдээлэл андуурч хадгалагдахаас сэргийлж цэвэрлэнэ.
+
+  document.getElementById("productName").value="";
+
+  document.getElementById("imageUrl").value="";
+
+  document.getElementById("description").value="";
+
+  document.getElementById("cost").value="";
+
+  msg.textContent="⏳ Холбоосыг шалгаж, мэдээлэл татаж байна...";
 
   msg.style.color="#555";
 
@@ -796,7 +808,11 @@ async function getProductInfo(){
 
   try{
 
-    const {data,error}=await db.functions.invoke("onego1688",{body:{url}});
+    const {data,error}=await db.functions.invoke("onego1688",{
+
+      body:{url}
+
+    });
 
     if(error){
 
@@ -804,17 +820,55 @@ async function getProductInfo(){
 
     }
 
-    if(data?.name)document.getElementById("productName").value=data.name;
+    if(!data){
 
-    if(data?.image)document.getElementById("imageUrl").value=data.image;
+      throw new Error("Серверээс мэдээлэл ирсэнгүй.");
 
-    if(data?.price)document.getElementById("cost").value=data.price;
+    }
 
-    if(data?.description)document.getElementById("description").value=data.description;
+    if(data.name){
 
-    if(data?.product_url)document.getElementById("sourceUrl").value=data.product_url;
+      document.getElementById("productName").value=data.name;
 
-    if(data?.success){
+    }
+
+    if(data.image){
+
+      document.getElementById("imageUrl").value=data.image;
+
+    }
+
+    if(data.price!==null&&data.price!==undefined&&data.price!==""){
+
+      document.getElementById("cost").value=data.price;
+
+    }
+
+    if(data.description){
+
+      document.getElementById("description").value=data.description;
+
+    }
+
+    if(data.product_url){
+
+      document.getElementById("sourceUrl").value=data.product_url;
+
+    }
+
+    const hasName=!!data.name;
+
+    const hasImage=!!data.image;
+
+    const hasPrice=data.price!==null&&data.price!==undefined&&data.price!=="";
+
+    if(data.metadata_status==="partial"||(hasName&&(!hasImage||!hasPrice))){
+
+      msg.textContent="⚠️ Хэсэгчилсэн мэдээлэл олдлоо. Олдсон нэрийг бөглөлөө. Зураг болон үнийг гараар нэмж оруулаад хадгална уу.";
+
+      msg.style.color="#b26a00";
+
+    }else if(data.success){
 
       msg.textContent="✅ Барааны мэдээлэл татагдлаа. Мэдээллээ шалгаад хадгална уу.";
 
@@ -822,9 +876,9 @@ async function getProductInfo(){
 
     }else{
 
-      msg.textContent="⚠️ "+(data?.message||"Барааны мэдээлэл олдсонгүй.")+
+      msg.textContent="⚠️ "+(data.message||"Барааны мэдээлэл бүрэн олдсонгүй.")+
 
-        (data?.fetch_status?" ("+data.fetch_status+")":"")+
+        (data.fetch_status?" ("+data.fetch_status+")":"")+
 
         " Нэр, зураг, үнийг гараар бөглөж болно.";
 
@@ -998,9 +1052,17 @@ function resetForm(){
 
   document.getElementById("formTitle").textContent="➕ Бараа нэмэх";
 
-  ["productName","imageUrl","description","cost","rate","sellingPrice","sourceUrl"]
+  [
 
-    .forEach(id=>document.getElementById(id).value="");
+    "productName","imageUrl","description","cost","rate",
+
+    "sellingPrice","sourceUrl"
+
+  ].forEach(id=>{
+
+    document.getElementById(id).value="";
+
+  });
 
   document.getElementById("shipping").value=0;
 

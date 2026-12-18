@@ -6,7 +6,11 @@
 
 <meta charset="UTF-8">
 
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<meta name="theme-color" content="#e53935">
+
+<meta name="description" content="ONEGO Mongolia — Хятадаас бараа захиалах онлайн дэлгүүр.">
 
 <title>ONEGO Mongolia</title>
 
@@ -16,7 +20,27 @@
 
 *{box-sizing:border-box}
 
-body{margin:0;background:#f5f5f5;color:#222;font-family:Arial,sans-serif}
+body{margin:0;background:#f5f5f5;color:#222;font-family:Arial,sans-serif;padding-bottom:72px}
+
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+
+button{font-weight:600}
+
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #e53935;outline-offset:2px}
+
+.banner p{margin-bottom:0}
+
+.empty-state{grid-column:1/-1;background:#fff;border-radius:12px;padding:24px;text-align:center;color:#666}
+
+.product-actions{display:flex;gap:8px;margin-top:10px}
+
+.product-actions button{flex:1}
+
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:20;box-shadow:0 -2px 12px #00000010;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+
+.bottom a{padding:4px 8px}
+
+.panel h3{margin-top:4px}
 
 header{background:white;padding:15px;position:sticky;top:0;z-index:5}
 
@@ -40,26 +64,190 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radiu
 
 .categories button{background:white;color:#333;white-space:nowrap}
 
-.categories button.active{background:#e53935;color:white}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
-.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card,.panel{background:white;border-radius:12px;padding:12px;margin-bottom:12px;overflow:hidden}
 
-.card,.panel{background:white;border-radius:12px;padding:12px;margin-bottom:12px}
+.photo{height:130px;background:#eee;display:flex;align-items:center;justify-content:center}
 
-.photo{height:145px;background:#eee;border-radius:8px;overflow:hidden}
+.photo img{width:100%;height:130px;object-fit:contain}
 
-.photo img{width:100%;height:145px;object-fit:contain}
+.card h4{font-size:15px;margin:10px 0}
 
-.price{color:#e53935;font-weight:bold;font-size:17px}
+.price{color:#e53935;font-weight:bold}
 
-.small{font-size:13px;color:#777}
+.small{font-size:12px;color:#777}
+
+.actions{display:flex;gap:6px;margin-top:10px}
+
+.actions button{flex:1}
+
+.secondary{background:#555}
+
+.danger{background:#b3261e}
+
+#adminPanel{display:none}
+
+.bottom{position:sticky;bottom:0;background:white;padding:12px;display:flex;justify-content:space-around}
+
+.bottom a{color:#333;text-decoration:none;font-size:13px}
 
 .hidden{display:none!important}
 
-.bottom{position:fixed;bottom:0;left:0;right:0;background:white;padding:14px;display:flex;justify-content:space-around}
+.cart-count{display:inline-block;background:#e53935;color:#fff;border-radius:20px;padding:2px 8px;font-size:12px}
 
-@media(min-width:700px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cart-row{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #eee;padding:10px 0}
+
+.cart-row button{padding:6px 10px}.order-card{border:1px solid #eee;border-radius:10px;padding:12px;margin:10px 0}
+
+@media(min-width:700px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}.section{max-width:1100px;margin:auto}.banner{max-width:1076px;margin:16px auto}}
 
 </style>
 
 </head>
+
+<body>
+
+<header>
+
+  <div class="logo">ONEGO <span>MONGOLIA</span></div>
+
+  <input id="search" class="search" placeholder="Бараа хайх..." oninput="renderProducts()">
+
+  <div class="actions"><button onclick="document.getElementById('cartSection').scrollIntoView({behavior:'smooth'})">🛒 Сагс <span id="cartCount" class="cart-count">0</span></button><button onclick="toggleLogin()" class="secondary">👤 Админ</button></div>
+
+</header>
+
+<div class="banner">
+
+  <h2>ONEGO хямдрал!</h2>
+
+  <p>Групп захиалгаар илүү хямд үнэ</p>
+
+</div>
+
+<section class="section">
+
+  <h3>Ангилал</h3>
+
+  <div class="categories">
+
+    <button onclick="setCategory('all')">Бүгд</button>
+
+    <button onclick="setCategory('Гэр ахуй')">Гэр ахуй</button>
+
+    <button onclick="setCategory('Гоо сайхан')">Гоо сайхан</button>
+
+    <button onclick="setCategory('Цахилгаан')">Цахилгаан</button>
+
+    <button onclick="setCategory('Хувцас')">Хувцас</button>
+
+  </div>
+
+</section>
+
+<section class="section" id="shopSection">
+
+  <h3>🔥 Бараа</h3>
+
+  <div id="products" class="products">Бараа ачаалж байна...</div>
+
+</section>
+
+<section class="section" id="groupSection">
+
+  <div class="panel">
+
+    <h3>👥 Групп захиалга</h3>
+
+    <p>Групп захиалгын бараагаа сагсанд нэмээд захиалгаа илгээнэ үү. Захиалга бүртгэгдсэний дараа ONEGO-ийн ажилтан үнэ, хүргэлтийн хугацааг тантай баталгаажуулна.</p>
+
+    <button class="secondary" onclick="document.getElementById('shopSection').scrollIntoView({behavior:'smooth'})">Бараа сонгох</button>
+
+  </div>
+
+</section>
+
+<section class="section" id="cartSection">
+
+  <div class="panel">
+
+    <h3>🛒 Миний сагс</h3>
+
+    <div id="cartItems">Сагс хоосон байна.</div>
+
+    <p><strong>Нийт дүн: <span id="cartTotal">0₮</span></strong></p>
+
+    <h3>Захиалгын мэдээлэл</h3>
+
+    <input id="customerName" placeholder="Таны нэр" maxlength="120">
+
+    <input id="customerPhone" type="tel" placeholder="Утасны дугаар" maxlength="30">
+
+    <input id="customerAddress" placeholder="Хүргэлтийн хаяг (заавал биш)" maxlength="250">
+
+    <textarea id="customerNote" placeholder="Нэмэлт тайлбар (заавал биш)" maxlength="1000"></textarea>
+
+    <button id="placeOrderButton" onclick="placeOrder()">Захиалга илгээх</button>
+
+    <p id="orderMessage" class="small" aria-live="polite">Захиалга илгээсний дараа манай ажилтан тантай холбогдож баталгаажуулна.</p>
+
+  </div>
+
+</section>
+
+<section class="section">
+
+  <div class="panel hidden" id="loginPanel">
+
+    <h3>Админ нэвтрэх</h3>
+
+    <input id="email" type="email" placeholder="Имэйл">
+
+    <input id="password" type="password" placeholder="Нууц үг">
+
+    <button onclick="login()">Нэвтрэх</button>
+
+    <button class="secondary" onclick="sendResetEmail()">Нууц үг мартсан?</button>
+
+    <button class="secondary" onclick="toggleLogin()">Хаах</button>
+
+    <p id="loginMessage" class="small"></p>
+
+  </div>
+
+  <div class="panel hidden" id="recoveryPanel">
+
+    <h3>🔐 Шинэ нууц үг тохируулах</h3>
+
+    <input id="resetNewPassword" type="password" placeholder="Шинэ нууц үг">
+
+    <input id="resetConfirmPassword" type="password" placeholder="Шинэ нууц үг давтах">
+
+    <button onclick="resetRecoveredPassword()">Нууц үг хадгалах</button>
+
+    <p id="recoveryMessage" class="small"></p>
+
+  </div>
+
+  <div id="adminPanel">
+
+    <div class="panel">
+
+      <h3>Админ удирдлага</h3>
+
+      <p id="adminEmail"></p>
+
+      <h3>🔐 Админ нууц үг солих</h3>
+
+      <input id="newPassword" type="password" placeholder="Шинэ нууц үг">
+
+      <input id="confirmPassword" type="password" placeholder="Шинэ нууц үг давтах">
+
+      <button onclick="changeAdminPassword()">Нууц үг солих</button>
+
+      <p id="passwordMessage" class="small"></p>
+
+      <button class="secondary" onclick="logout()">Гарах</button>
+
+    </div>

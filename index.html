@@ -1,253 +1,333 @@
 <!DOCTYPE html>
-
 <html lang="mn">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-
 <meta name="theme-color" content="#e53935">
-
 <meta name="description" content="ONEGO Mongolia — Хятадаас бараа захиалах онлайн дэлгүүр.">
-
 <title>ONEGO Mongolia</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-
 *{box-sizing:border-box}
-
 body{margin:0;background:#f5f5f5;color:#222;font-family:Arial,sans-serif;padding-bottom:72px}
-
 button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
-
-button{font-weight:600}
-
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #e53935;outline-offset:2px}
-
-.banner p{margin-bottom:0}
-
-.empty-state{grid-column:1/-1;background:#fff;border-radius:12px;padding:24px;text-align:center;color:#666}
-
-.product-actions{display:flex;gap:8px;margin-top:10px}
-
-.product-actions button{flex:1}
-
-.bottom{position:fixed;left:0;right:0;bottom:0;z-index:20;box-shadow:0 -2px 12px #00000010;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
-
-.bottom a{padding:4px 8px}
-
-.panel h3{margin-top:4px}
-
-header{background:white;padding:15px;position:sticky;top:0;z-index:5}
-
-.logo{font-size:25px;font-weight:bold;color:#e53935}
-
-.logo span{color:#333}
-
-button{border:0;border-radius:8px;padding:11px;background:#e53935;color:white;cursor:pointer}
-
+button{border:0;border-radius:8px;padding:11px;background:#e53935;color:#fff;cursor:pointer;font-weight:600}
 button:disabled{opacity:.6;cursor:wait}
-
 input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin:6px 0 12px;font-size:15px}
-
+header{background:#fff;padding:15px;position:sticky;top:0;z-index:5}
+.logo{font-size:25px;font-weight:bold;color:#e53935}
+.logo span{color:#333}
 .search{margin-top:12px}
-
-.banner{margin:12px;background:#e53935;color:white;padding:20px;border-radius:14px}
-
+.banner{margin:12px;background:#e53935;color:#fff;padding:20px;border-radius:14px}
+.banner p{margin-bottom:0}
 .section{padding:12px}
-
 .categories{display:flex;gap:8px;overflow:auto}
-
-.categories button{background:white;color:#333;white-space:nowrap}
-
+.categories button{background:#fff;color:#333;white-space:nowrap}
 .products{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-
-.card,.panel{background:white;border-radius:12px;padding:12px;margin-bottom:12px;overflow:hidden}
-
+.card,.panel{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;overflow:hidden}
 .photo{height:130px;background:#eee;display:flex;align-items:center;justify-content:center}
-
 .photo img{width:100%;height:130px;object-fit:contain}
-
 .card h4{font-size:15px;margin:10px 0}
-
 .price{color:#e53935;font-weight:bold}
-
 .small{font-size:12px;color:#777}
-
 .actions{display:flex;gap:6px;margin-top:10px}
-
 .actions button{flex:1}
-
 .secondary{background:#555}
-
 .danger{background:#b3261e}
-
+.empty-state{grid-column:1/-1;background:#fff;border-radius:12px;padding:24px;text-align:center;color:#666}
 #adminPanel{display:none}
-
-.bottom{position:sticky;bottom:0;background:white;padding:12px;display:flex;justify-content:space-around}
-
-.bottom a{color:#333;text-decoration:none;font-size:13px}
-
 .hidden{display:none!important}
-
-.cart-count{display:inline-block;background:#e53935;color:#fff;border-radius:20px;padding:2px 8px;font-size:12px}
-
+.cart-count{display:inline-block;background:#fff;color:#e53935;border-radius:20px;padding:2px 8px;font-size:12px}
 .cart-row{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #eee;padding:10px 0}
-
-.cart-row button{padding:6px 10px}.order-card{border:1px solid #eee;border-radius:10px;padding:12px;margin:10px 0}
-
+.cart-row button{padding:6px 10px}
+.order-card{border:1px solid #eee;border-radius:10px;padding:12px;margin:10px 0}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;padding:12px 12px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;box-shadow:0 -2px 12px #00000010}
+.bottom a{color:#333;text-decoration:none;font-size:13px;padding:4px 8px}
 @media(min-width:700px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}.section{max-width:1100px;margin:auto}.banner{max-width:1076px;margin:16px auto}}
-
 </style>
-
 </head>
-
 <body>
-
 <header>
-
   <div class="logo">ONEGO <span>MONGOLIA</span></div>
-
   <input id="search" class="search" placeholder="Бараа хайх..." oninput="renderProducts()">
-
-  <div class="actions"><button onclick="document.getElementById('cartSection').scrollIntoView({behavior:'smooth'})">🛒 Сагс <span id="cartCount" class="cart-count">0</span></button><button onclick="toggleLogin()" class="secondary">👤 Админ</button></div>
-
+  <div class="actions">
+    <button onclick="document.getElementById('cartSection').scrollIntoView({behavior:'smooth'})">🛒 Сагс <span id="cartCount" class="cart-count">0</span></button>
+    <button onclick="toggleLogin()" class="secondary">👤 Админ</button>
+  </div>
 </header>
 
 <div class="banner">
-
   <h2>ONEGO хямдрал!</h2>
-
   <p>Групп захиалгаар илүү хямд үнэ</p>
-
 </div>
 
 <section class="section">
-
   <h3>Ангилал</h3>
-
   <div class="categories">
-
     <button onclick="setCategory('all')">Бүгд</button>
-
     <button onclick="setCategory('Гэр ахуй')">Гэр ахуй</button>
-
     <button onclick="setCategory('Гоо сайхан')">Гоо сайхан</button>
-
     <button onclick="setCategory('Цахилгаан')">Цахилгаан</button>
-
     <button onclick="setCategory('Хувцас')">Хувцас</button>
-
   </div>
-
 </section>
 
 <section class="section" id="shopSection">
-
   <h3>🔥 Бараа</h3>
-
   <div id="products" class="products">Бараа ачаалж байна...</div>
-
 </section>
 
 <section class="section" id="groupSection">
-
   <div class="panel">
-
     <h3>👥 Групп захиалга</h3>
-
     <p>Групп захиалгын бараагаа сагсанд нэмээд захиалгаа илгээнэ үү. Захиалга бүртгэгдсэний дараа ONEGO-ийн ажилтан үнэ, хүргэлтийн хугацааг тантай баталгаажуулна.</p>
-
     <button class="secondary" onclick="document.getElementById('shopSection').scrollIntoView({behavior:'smooth'})">Бараа сонгох</button>
-
   </div>
-
 </section>
 
 <section class="section" id="cartSection">
-
   <div class="panel">
-
     <h3>🛒 Миний сагс</h3>
-
     <div id="cartItems">Сагс хоосон байна.</div>
-
     <p><strong>Нийт дүн: <span id="cartTotal">0₮</span></strong></p>
-
     <h3>Захиалгын мэдээлэл</h3>
-
     <input id="customerName" placeholder="Таны нэр" maxlength="120">
-
     <input id="customerPhone" type="tel" placeholder="Утасны дугаар" maxlength="30">
-
     <input id="customerAddress" placeholder="Хүргэлтийн хаяг (заавал биш)" maxlength="250">
-
     <textarea id="customerNote" placeholder="Нэмэлт тайлбар (заавал биш)" maxlength="1000"></textarea>
-
     <button id="placeOrderButton" onclick="placeOrder()">Захиалга илгээх</button>
-
     <p id="orderMessage" class="small" aria-live="polite">Захиалга илгээсний дараа манай ажилтан тантай холбогдож баталгаажуулна.</p>
-
   </div>
-
 </section>
 
 <section class="section">
-
   <div class="panel hidden" id="loginPanel">
-
     <h3>Админ нэвтрэх</h3>
-
     <input id="email" type="email" placeholder="Имэйл">
-
     <input id="password" type="password" placeholder="Нууц үг">
-
     <button onclick="login()">Нэвтрэх</button>
-
     <button class="secondary" onclick="sendResetEmail()">Нууц үг мартсан?</button>
-
     <button class="secondary" onclick="toggleLogin()">Хаах</button>
-
     <p id="loginMessage" class="small"></p>
-
   </div>
 
   <div class="panel hidden" id="recoveryPanel">
-
     <h3>🔐 Шинэ нууц үг тохируулах</h3>
-
     <input id="resetNewPassword" type="password" placeholder="Шинэ нууц үг">
-
     <input id="resetConfirmPassword" type="password" placeholder="Шинэ нууц үг давтах">
-
     <button onclick="resetRecoveredPassword()">Нууц үг хадгалах</button>
-
     <p id="recoveryMessage" class="small"></p>
-
   </div>
 
   <div id="adminPanel">
-
     <div class="panel">
-
       <h3>Админ удирдлага</h3>
-
       <p id="adminEmail"></p>
-
+      <h3>➕ Бараа нэмэх</h3>
+      <input id="apName" placeholder="Барааны нэр">
+      <input id="apPrice" type="number" placeholder="Үнэ (₮)">
+      <select id="apCategory">
+        <option>Гэр ахуй</option>
+        <option>Гоо сайхан</option>
+        <option>Цахилгаан</option>
+        <option>Хувцас</option>
+      </select>
+      <input id="apImage" placeholder="Зургийн линк (https://...)">
+      <button onclick="addProduct()">Бараа хадгалах</button>
+      <p id="addMessage" class="small"></p>
+      <h3>📦 Захиалгууд</h3>
+      <div id="ordersList">Ачаалж байна...</div>
       <h3>🔐 Админ нууц үг солих</h3>
-
       <input id="newPassword" type="password" placeholder="Шинэ нууц үг">
-
       <input id="confirmPassword" type="password" placeholder="Шинэ нууц үг давтах">
-
       <button onclick="changeAdminPassword()">Нууц үг солих</button>
-
       <p id="passwordMessage" class="small"></p>
-
       <button class="secondary" onclick="logout()">Гарах</button>
-
     </div>
+  </div>
+</section>
+
+<nav class="bottom">
+  <a href="#shopSection">🏠 Бараа</a>
+  <a href="#groupSection">👥 Групп</a>
+  <a href="#cartSection">🛒 Сагс</a>
+</nav>
+
+<script>
+const SUPABASE_URL = "ЭНД_PROJECT_URL";
+const SUPABASE_KEY = "ЭНД_ANON_PUBLIC_KEY";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let products = [], category = "all", isAdmin = false, cart = [];
+try { cart = JSON.parse(localStorage.getItem("onego_cart") || "[]"); } catch (e) { cart = []; }
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = (n) => Number(n || 0).toLocaleString("en-US") + "₮";
+
+/* ---------- Бараа ---------- */
+async function loadProducts() {
+  const { data, error } = await sb.from("products").select("*").order("id", { ascending: false });
+  if (error) {
+    $("products").innerHTML = '<div class="empty-state">Алдаа: ' + esc(error.message) + "</div>";
+    return;
+  }
+  products = data || [];
+  renderProducts();
+}
+
+function renderProducts() {
+  const q = $("search").value.trim().toLowerCase();
+  const list = products.filter((p) => {
+    const name = String(p.name || p.title || "").toLowerCase();
+    return (category === "all" || p.category === category) && name.includes(q);
+  });
+  if (!list.length) {
+    $("products").innerHTML = '<div class="empty-state">Бараа олдсонгүй.</div>';
+    return;
+  }
+  $("products").innerHTML = list.map((p) => {
+    const img = p.image_url || p.image || "";
+    const id = esc(p.id);
+    return '<div class="card"><div class="photo">' + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : "📦") + "</div>" +
+      "<h4>" + esc(p.name || p.title) + '</h4><div class="price">' + money(p.price) + "</div>" +
+      '<div class="actions"><button onclick="addToCart(\'' + id + '\')">Сагсанд</button>' +
+      (isAdmin ? '<button class="danger" onclick="deleteProduct(\'' + id + '\')">Устгах</button>' : "") +
+      "</div></div>";
+  }).join("");
+}
+
+function setCategory(c) { category = c; renderProducts(); }
+
+/* ---------- Сагс ---------- */
+function saveCart() { try { localStorage.setItem("onego_cart", JSON.stringify(cart)); } catch (e) {} }
+
+function addToCart(id) {
+  const p = products.find((x) => String(x.id) === String(id));
+  if (!p) return;
+  const row = cart.find((x) => String(x.id) === String(id));
+  if (row) row.qty++;
+  else cart.push({ id: p.id, name: p.name || p.title, price: Number(p.price) || 0, qty: 1 });
+  saveCart(); renderCart();
+}
+
+function changeQty(id, d) {
+  const row = cart.find((x) => String(x.id) === String(id));
+  if (!row) return;
+  row.qty += d;
+  if (row.qty <= 0) cart = cart.filter((x) => x !== row);
+  saveCart(); renderCart();
+}
+
+function renderCart() {
+  $("cartCount").textContent = cart.reduce((s, x) => s + x.qty, 0);
+  $("cartTotal").textContent = money(cart.reduce((s, x) => s + x.qty * x.price, 0));
+  $("cartItems").innerHTML = cart.length
+    ? cart.map((x) => '<div class="cart-row"><div>' + esc(x.name) + '<div class="small">' + money(x.price) + " × " + x.qty + "</div></div><div>" +
+        '<button class="secondary" onclick="changeQty(\'' + esc(x.id) + "',-1)\">−</button> " +
+        '<button onclick="changeQty(\'' + esc(x.id) + "',1)\">+</button></div></div>").join("")
+    : "Сагс хоосон байна.";
+}
+
+async function placeOrder() {
+  const name = $("customerName").value.trim();
+  const phone = $("customerPhone").value.trim();
+  const msg = $("orderMessage");
+  if (!cart.length) { msg.textContent = "Сагс хоосон байна."; return; }
+  if (!name || !phone) { msg.textContent = "Нэр болон утасны дугаараа оруулна уу."; return; }
+  $("placeOrderButton").disabled = true;
+  const total = cart.reduce((s, x) => s + x.qty * x.price, 0);
+  const { error } = await sb.from("orders").insert({
+    customer_name: name, phone, address: $("customerAddress").value.trim(),
+    note: $("customerNote").value.trim(), items: cart, total, status: "new"
+  });
+  $("placeOrderButton").disabled = false;
+  if (error) { msg.textContent = "Алдаа: " + error.message; return; }
+  cart = []; saveCart(); renderCart();
+  msg.textContent = "✅ Захиалга амжилттай илгээгдлээ. Манай ажилтан тантай холбогдоно.";
+}
+
+/* ---------- Админ ---------- */
+function toggleLogin() { $("loginPanel").classList.toggle("hidden"); }
+
+function setAdmin(session) {
+  isAdmin = !!session;
+  $("adminPanel").style.display = isAdmin ? "block" : "none";
+  if (isAdmin) {
+    $("adminEmail").textContent = session.user.email;
+    $("loginPanel").classList.add("hidden");
+    loadOrders();
+  }
+  renderProducts();
+}
+
+async function login() {
+  const { data, error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+  if (error) { $("loginMessage").textContent = "Алдаа: " + error.message; return; }
+  $("loginMessage").textContent = "";
+  setAdmin(data.session);
+}
+
+async function logout() { await sb.auth.signOut(); setAdmin(null); }
+
+async function sendResetEmail() {
+  const email = $("email").value.trim();
+  if (!email) { $("loginMessage").textContent = "Эхлээд имэйлээ бичнэ үү."; return; }
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  $("loginMessage").textContent = error ? "Алдаа: " + error.message : "Нууц үг сэргээх линк имэйлд илгээгдлээ.";
+}
+
+async function resetRecoveredPassword() {
+  const a = $("resetNewPassword").value, b = $("resetConfirmPassword").value;
+  if (a.length < 6 || a !== b) { $("recoveryMessage").textContent = "Нууц үг 6+ тэмдэгт, хоёр талбар таарах ёстой."; return; }
+  const { error } = await sb.auth.updateUser({ password: a });
+  $("recoveryMessage").textContent = error ? "Алдаа: " + error.message : "✅ Нууц үг шинэчлэгдлээ.";
+}
+
+async function changeAdminPassword() {
+  const a = $("newPassword").value, b = $("confirmPassword").value;
+  if (a.length < 6 || a !== b) { $("passwordMessage").textContent = "Нууц үг 6+ тэмдэгт, хоёр талбар таарах ёстой."; return; }
+  const { error } = await sb.auth.updateUser({ password: a });
+  $("passwordMessage").textContent = error ? "Алдаа: " + error.message : "✅ Нууц үг солигдлоо.";
+}
+
+async function addProduct() {
+  const name = $("apName").value.trim(), price = Number($("apPrice").value);
+  if (!name || !price) { $("addMessage").textContent = "Нэр болон үнийг оруулна уу."; return; }
+  const { error } = await sb.from("products").insert({
+    name, price, category: $("apCategory").value, image_url: $("apImage").value.trim()
+  });
+  if (error) { $("addMessage").textContent = "Алдаа: " + error.message; return; }
+  $("addMessage").textContent = "✅ Бараа нэмэгдлээ.";
+  ["apName", "apPrice", "apImage"].forEach((i) => ($(i).value = ""));
+  loadProducts();
+}
+
+async function deleteProduct(id) {
+  if (!confirm("Энэ барааг устгах уу?")) return;
+  const { error } = await sb.from("products").delete().eq("id", id);
+  if (error) { alert("Алдаа: " + error.message); return; }
+  loadProducts();
+}
+
+async function loadOrders() {
+  const { data, error } = await sb.from("orders").select("*").order("created_at", { ascending: false }).limit(50);
+  if (error) { $("ordersList").textContent = "Алдаа: " + error.message; return; }
+  $("ordersList").innerHTML = (data || []).length
+    ? data.map((o) => '<div class="order-card"><strong>' + esc(o.customer_name) + "</strong> · " + esc(o.phone) +
+        '<div class="small">' + esc(o.address || "") + " " + esc(o.note || "") + "</div>" +
+        "<div>" + (Array.isArray(o.items) ? o.items.map((i) => esc(i.name) + " ×" + i.qty).join(", ") : "") + "</div>" +
+        '<div class="price">' + money(o.total) + "</div></div>").join("")
+    : "Захиалга алга.";
+}
+
+/* ---------- Эхлэх ---------- */
+sb.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") $("recoveryPanel").classList.remove("hidden");
+  else setAdmin(session);
+});
+renderCart();
+loadProducts();
+</script>
+</body>
+</html>

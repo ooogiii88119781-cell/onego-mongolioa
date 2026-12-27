@@ -12,7 +12,7 @@
     .brand { font-weight:800; font-size:18px; letter-spacing:.3px; }
     .brand span { color:var(--brand); }
     .hbtns { display:flex; gap:8px; }
-    button, input, select { font:inherit; border-radius:10px; border:1px solid #d1d5db; padding:9px 12px; }
+    button, input, select, textarea { font:inherit; border-radius:10px; border:1px solid #d1d5db; padding:9px 12px; }
     button { border:none; background:var(--ink); color:#fff; cursor:pointer; font-weight:600; }
     button.light { background:#f3f4f6; color:var(--ink); border:1px solid var(--border); }
     button.brand { background:var(--brand); }
@@ -24,10 +24,11 @@
     .cats button { white-space:nowrap; }
     .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; }
     .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:6px; }
-    .thumb { height:110px; background:#f3f4f6; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:36px; overflow:hidden; }
+    .thumb { height:130px; background:#f3f4f6; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:36px; overflow:hidden; cursor:pointer; }
     .thumb img { width:100%; height:100%; object-fit:cover; }
     .cat { font-size:12px; color:var(--muted); }
-    .title { font-weight:600; font-size:14px; line-height:1.3; flex:1; }
+    .title { font-weight:600; font-size:14px; line-height:1.3; }
+    .desc { font-size:12px; color:var(--muted); line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; flex:1; }
     .price { font-weight:800; font-size:16px; }
     .panel { background:#fff; border:1px solid var(--border); border-radius:14px; padding:16px; margin-top:14px; }
     .box { background:#f9fafb; border:1px solid var(--border); border-radius:12px; padding:12px; margin:12px 0; }
@@ -35,13 +36,18 @@
     .row > input, .row > select { flex:1; min-width:120px; }
     .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; margin:8px 0; }
     .field label { display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }
-    .field input, .field select { width:100%; background:#fff; }
+    .field input, .field select, .field textarea { width:100%; background:#fff; }
+    .field textarea { min-height:70px; resize:vertical; }
     .calc { background:#fff; border:1px solid var(--border); border-radius:10px; padding:10px; font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:10px 0; }
     .item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid #f0f1f3; }
+    .preview-img { width:72px; height:72px; border-radius:10px; object-fit:cover; border:1px solid var(--border); margin-top:6px; }
     .hidden { display:none !important; }
     .bottom-nav { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:8px 0; z-index:20; }
     .bottom-nav button { background:transparent; color:var(--ink); font-size:12px; font-weight:600; padding:4px 12px; }
     .toast { position:fixed; bottom:74px; left:50%; transform:translateX(-50%); background:#111827; color:#fff; padding:8px 14px; border-radius:20px; font-size:13px; z-index:30; }
+    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; padding:16px; z-index:40; }
+    .modal { background:#fff; border-radius:16px; padding:16px; max-width:420px; width:100%; max-height:90vh; overflow-y:auto; }
+    .modal img { width:100%; max-height:260px; object-fit:cover; border-radius:12px; margin-bottom:10px; }
   </style>
 </head>
 <body>
@@ -88,9 +94,9 @@
 
     <div id="adminBody" class="hidden">
       <div class="box">
-        <h3 style="margin:0 0 8px">🔗 Бараа татах (Taobao · 1688 · Pinduoduo)</h3>
+        <h3 style="margin:0 0 8px">🔗 Бараа татах / нэмэх</h3>
         <div class="row">
-          <input id="importUrl" placeholder="Taobao / 1688 / Pinduoduo линк эсвэл ID оруулах..." />
+          <input id="importUrl" placeholder="Taobao / 1688 / Pinduoduo линк эсвэл ID..." />
           <button type="button" class="brand" onclick="fetchProduct()">Татах</button>
         </div>
 
@@ -120,8 +126,17 @@
             <input id="pTitle" placeholder="Жишээ: Ухаалаг термостат аяга" />
           </div>
           <div class="field" style="grid-column:1/-1">
-            <label>Зургийн линк (заавал биш)</label>
-            <input id="pImg" placeholder="https://..." />
+            <label>Барааны тайлбар</label>
+            <textarea id="pDesc" placeholder="Өнгө, хэмжээ, материал, онцлог..."></textarea>
+          </div>
+          <div class="field" style="grid-column:1/-1">
+            <label>Зургийн линк (эсвэл доороос утсанаасаа сонгоно)</label>
+            <input id="pImg" placeholder="https://..." oninput="previewImgUrl()" />
+          </div>
+          <div class="field" style="grid-column:1/-1">
+            <label>📁 Утсанаас зураг оруулах</label>
+            <input id="pImgFile" type="file" accept="image/*" onchange="handleImageFile(event)" />
+            <img id="imgPreview" class="preview-img hidden" alt="Урьдчилж харах" />
           </div>
         </div>
 
@@ -157,6 +172,14 @@
   </section>
 </main>
 
+<!-- Барааны дэлгэрэнгүй цонх -->
+<div id="detailModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <div id="modalContent"></div>
+    <button type="button" class="light" style="width:100%;margin-top:8px" onclick="closeModal()">Хаах</button>
+  </div>
+</div>
+
 <nav class="bottom-nav">
   <button type="button" onclick="showTab('shopSection')">🏠 Бараа</button>
   <button type="button" onclick="showTab('cartSection')">🛒 Сагс</button>
@@ -169,10 +192,10 @@
   const CATS = ['Бүгд', 'Гэр ахуй', 'Гоо сайхан', 'Цахилгаан', 'Хувцас'];
   const ICONS = { 'Гэр ахуй': '🏠', 'Гоо сайхан': '✨', 'Цахилгаан': '🔌', 'Хувцас': '👕' };
   const SEED = [
-    { id: 1, title: 'Ухаалаг термостат аяга', price: 38500, cat: 'Гэр ахуй', platform: '1688', img: '' },
-    { id: 2, title: 'Мини LED толь', price: 29000, cat: 'Гоо сайхан', platform: 'Taobao', img: '' },
-    { id: 3, title: 'Утасгүй мини сэнс', price: 45000, cat: 'Цахилгаан', platform: 'Pinduoduo', img: '' },
-    { id: 4, title: 'Зөөлөн даавуун худи', price: 69000, cat: 'Хувцас', platform: 'Taobao', img: '' }
+    { id: 1, title: 'Ухаалаг термостат аяга', desc: 'Усны халууныг дэлгэц дээр харуулна. 500мл, зэвэрдэггүй ган.', price: 38500, cat: 'Гэр ахуй', platform: '1688', img: '' },
+    { id: 2, title: 'Мини LED толь', desc: 'Гэрэлтүүлэгтэй авсаархан гоо сайхны толь, USB цэнэглэдэг.', price: 29000, cat: 'Гоо сайхан', platform: 'Taobao', img: '' },
+    { id: 3, title: 'Утасгүй мини сэнс', desc: '3 шатлалт салхитай, ширээн дээр болон гарт барьж болно.', price: 45000, cat: 'Цахилгаан', platform: 'Pinduoduo', img: '' },
+    { id: 4, title: 'Зөөлөн даавуун худи', desc: 'Чөлөөт загвартай, өдөр тутмын зузаан даавуун худи (S–XL).', price: 69000, cat: 'Хувцас', platform: 'Taobao', img: '' }
   ];
 
   function safeRead(key, fallback) {
@@ -188,32 +211,29 @@
 
   let activeCat = 'Бүгд';
   let isAdmin = false;
+  let uploadedImgData = '';
   try { isAdmin = sessionStorage.getItem('onego_admin') === '1'; } catch (_) {}
-  let products = safeRead('onego_p_v2', SEED);
-  let cart = safeRead('onego_c_v2', []);
-  let orders = safeRead('onego_o_v2', []);
+  let products = safeRead('onego_p_v3', SEED);
+  let cart = safeRead('onego_c_v3', []);
+  let orders = safeRead('onego_o_v3', []);
 
   function save() {
     try {
-      localStorage.setItem('onego_p_v2', JSON.stringify(products));
-      localStorage.setItem('onego_c_v2', JSON.stringify(cart));
-      localStorage.setItem('onego_o_v2', JSON.stringify(orders));
-    } catch (_) {}
+      localStorage.setItem('onego_p_v3', JSON.stringify(products));
+      localStorage.setItem('onego_c_v3', JSON.stringify(cart));
+      localStorage.setItem('onego_o_v3', JSON.stringify(orders));
+    } catch (_) {
+      toast('Санах ой дүүрсэн байна (зургаа багасгана уу)');
+    }
   }
 
   function resetStorage() {
     try {
-      ['onego_p','onego_c','onego_o','onego_p_v2','onego_c_v2','onego_o_v2'].forEach(k => localStorage.removeItem(k));
+      ['onego_p','onego_c','onego_o','onego_p_v2','onego_c_v2','onego_o_v2','onego_p_v3','onego_c_v3','onego_o_v3'].forEach(k => localStorage.removeItem(k));
       sessionStorage.removeItem('onego_admin');
     } catch (_) {}
-    products = [...SEED];
-    cart = [];
-    orders = [];
-    isAdmin = false;
-    renderCats();
-    renderProducts();
-    updateCount();
-    syncAdminView();
+    products = [...SEED]; cart = []; orders = []; isAdmin = false; uploadedImgData = '';
+    renderCats(); renderProducts(); updateCount(); syncAdminView();
     toast('Цэвэрлэгдлээ');
   }
 
@@ -222,7 +242,7 @@
     t.textContent = msg;
     t.classList.remove('hidden');
     clearTimeout(window.__toastTimer);
-    window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 1800);
+    window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2000);
   }
 
   function showTab(id) {
@@ -244,18 +264,37 @@
 
   function renderProducts() {
     const q = (document.getElementById('searchBox').value || '').trim().toLowerCase();
-    const list = products.filter(p => (activeCat === 'Бүгд' || p.cat === activeCat) && String(p.title || '').toLowerCase().includes(q));
+    const list = products.filter(p => (activeCat === 'Бүгд' || p.cat === activeCat) && (String(p.title || '') + ' ' + String(p.desc || '')).toLowerCase().includes(q));
     document.getElementById('productGrid').innerHTML = list.length
       ? list.map(p => `
         <div class="card">
-          <div class="thumb">${p.img ? `<img src="${p.img}" alt="">` : (ICONS[p.cat] || '🛍️')}</div>
+          <div class="thumb" onclick="openDetail(${p.id})">${p.img ? `<img src="${p.img}" alt="">` : (ICONS[p.cat] || '🛍️')}</div>
           <div class="cat">${p.cat || ''}${p.platform ? ' · ' + p.platform : ''}</div>
-          <div class="title">${p.title}</div>
+          <div class="title" onclick="openDetail(${p.id})" style="cursor:pointer">${p.title}</div>
+          <div class="desc">${p.desc || 'Дэлгэрэнгүй тайлбар ороогүй.'}</div>
           <div class="price">${Number(p.price || 0).toLocaleString()}₮</div>
           <button type="button" class="sm" onclick="addToCart(${p.id})">+ Сагсанд нэмэх</button>
         </div>
       `).join('')
       : '<p style="color:var(--muted)">Бараа олдсонгүй.</p>';
+  }
+
+  function openDetail(id) {
+    const p = products.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('modalContent').innerHTML = `
+      ${p.img ? `<img src="${p.img}" alt="">` : `<div class="thumb" style="height:180px;margin-bottom:10px">${ICONS[p.cat] || '🛍️'}</div>`}
+      <div class="cat">${p.cat || ''}${p.platform ? ' · ' + p.platform : ''}</div>
+      <h3 style="margin:6px 0">${p.title}</h3>
+      <p style="font-size:14px;color:var(--muted);line-height:1.5;margin:6px 0 12px">${p.desc || 'Тайлбар ороогүй.'}</p>
+      <div class="price" style="font-size:20px;margin-bottom:12px">${Number(p.price || 0).toLocaleString()}₮</div>
+      <button type="button" class="brand" style="width:100%" onclick="addToCart(${p.id}); closeModal();">🛒 Сагсанд нэмэх</button>
+    `;
+    document.getElementById('detailModal').classList.remove('hidden');
+  }
+
+  function closeModal() {
+    document.getElementById('detailModal').classList.add('hidden');
   }
 
   function addToCart(id) {
@@ -332,6 +371,31 @@
     syncAdminView();
   }
 
+  function handleImageFile(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      uploadedImgData = ev.target.result;
+      const prev = document.getElementById('imgPreview');
+      prev.src = uploadedImgData;
+      prev.classList.remove('hidden');
+      toast('Зураг бэлэн боллоо');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function previewImgUrl() {
+    const url = document.getElementById('pImg').value.trim();
+    const prev = document.getElementById('imgPreview');
+    if (url) {
+      prev.src = url;
+      prev.classList.remove('hidden');
+    } else if (!uploadedImgData) {
+      prev.classList.add('hidden');
+    }
+  }
+
   function fetchProduct() {
     const url = document.getElementById('importUrl').value.trim();
     if (!url) return toast('Линк эсвэл ID оруулна уу');
@@ -342,10 +406,11 @@
     const code = idMatch ? idMatch[1].slice(-5) : Math.floor(10000 + Math.random() * 90000);
     document.getElementById('pPlatform').value = platform;
     document.getElementById('pTitle').value = `${platform} бараа #${code}`;
+    document.getElementById('pDesc').value = `${platform}-аас захиалгаар ирэх бараа.`;
     document.getElementById('cnyPrice').value = 48;
     document.getElementById('cnyShip').value = 5;
     document.getElementById('weightKg').value = 0.5;
-    calcPrice(); toast(`${platform}-аас татаж бөглөлөө`);
+    calcPrice(); toast('Платформ таньж бөглөлөө — зураг, тайлбараа нэмээд хадгалаарай');
   }
 
   function calcPrice() {
@@ -366,16 +431,21 @@
 
   function addProduct() {
     const title = document.getElementById('pTitle').value.trim();
+    const desc = document.getElementById('pDesc').value.trim();
     const price = Number(document.getElementById('pPrice').value);
     const cat = document.getElementById('pCat').value;
     const platform = document.getElementById('pPlatform').value;
-    const img = document.getElementById('pImg').value.trim();
+    const img = uploadedImgData || document.getElementById('pImg').value.trim();
     if (!title || !price) return toast('Нэр, үнээ оруулна уу');
-    products.unshift({ id: Date.now(), title, price, cat, platform, img });
+    products.unshift({ id: Date.now(), title, desc, price, cat, platform, img });
     save();
     document.getElementById('pTitle').value = '';
+    document.getElementById('pDesc').value = '';
     document.getElementById('pImg').value = '';
+    document.getElementById('pImgFile').value = '';
+    document.getElementById('imgPreview').classList.add('hidden');
     document.getElementById('importUrl').value = '';
+    uploadedImgData = '';
     renderProducts(); renderAdmin(); toast('Бараа дэлгүүрт нэмэгдлээ');
   }
 

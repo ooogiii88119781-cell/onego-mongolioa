@@ -7,7 +7,7 @@
   <style>
     :root { --bg:#f5f6f8; --card:#fff; --ink:#111827; --muted:#6b7280; --brand:#e11d48; --ok:#16a34a; --border:#e5e7eb; }
     * { box-sizing: border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink); padding-bottom:80px; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink); padding-bottom:84px; }
     header { position:sticky; top:0; background:#fff; border-bottom:1px solid var(--border); padding:12px 16px; display:flex; align-items:center; justify-content:space-between; z-index:20; }
     .brand { font-weight:800; font-size:18px; letter-spacing:.3px; }
     .brand span { color:var(--brand); }
@@ -49,20 +49,18 @@
 <header>
   <div class="brand">ONE<span>GO</span></div>
   <div class="hbtns">
-    <button class="light sm" onclick="showTab('cartSection')">🛒 <span id="cartCount">0</span></button>
-    <button class="light sm" onclick="showTab('adminSection')">👤 Админ</button>
+    <button type="button" class="light sm" onclick="showTab('cartSection')">🛒 <span id="cartCount">0</span></button>
+    <button type="button" class="light sm" onclick="showTab('adminSection')">👤 Админ</button>
   </div>
 </header>
 
 <main>
-  <!-- Дэлгүүр -->
   <section id="shopSection">
     <input id="searchBox" class="search" placeholder="Бараа хайх..." oninput="renderProducts()" />
     <div class="cats" id="catBar"></div>
     <div class="grid" id="productGrid"></div>
   </section>
 
-  <!-- Сагс -->
   <section id="cartSection" class="panel hidden">
     <h2 style="margin:0 0 10px">🛒 Миний сагс</h2>
     <div id="cartItems" style="color:var(--muted)">Сагс хоосон байна.</div>
@@ -71,31 +69,29 @@
       <input id="custName" placeholder="Таны нэр" />
       <input id="custPhone" type="tel" placeholder="Утасны дугаар" />
     </div>
-    <button class="brand" style="width:100%" onclick="submitOrder()">Захиалга илгээх</button>
+    <button type="button" class="brand" style="width:100%" onclick="submitOrder()">Захиалга илгээх</button>
   </section>
 
-  <!-- Админ -->
   <section id="adminSection" class="panel hidden">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
       <h2 style="margin:0">👤 Админ удирдлага</h2>
-      <button id="logoutBtn" class="light sm hidden" onclick="logoutAdmin()">Гарах</button>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="light sm" onclick="resetStorage()">Cache цэвэрлэх</button>
+        <button type="button" id="logoutBtn" class="light sm hidden" onclick="logoutAdmin()">Гарах</button>
+      </div>
     </div>
 
     <div id="adminLogin" class="row">
       <input id="adminPass" type="password" placeholder="Нууц үг (1234)" onkeydown="if(event.key==='Enter') loginAdmin()" />
-      <button onclick="loginAdmin()">Нэвтрэх</button>
+      <button type="button" onclick="loginAdmin()">Нэвтрэх</button>
     </div>
 
     <div id="adminBody" class="hidden">
-      <!-- Бараа татах хэсэг -->
       <div class="box">
         <h3 style="margin:0 0 8px">🔗 Бараа татах (Taobao · 1688 · Pinduoduo)</h3>
         <div class="row">
           <input id="importUrl" placeholder="Taobao / 1688 / Pinduoduo линк эсвэл ID оруулах..." />
-          <button class="brand" onclick="fetchProduct()">Татах</button>
-        </div>
-        <div style="font-size:12px;color:var(--muted)">
-          Линк оруулаад «Татах» дарахад доорх талбарт мэдээлэл болон төгрөгийн үнэ автоматаар бодогдоно.
+          <button type="button" class="brand" onclick="fetchProduct()">Татах</button>
         </div>
 
         <div class="grid-2" style="margin-top:10px">
@@ -130,30 +126,12 @@
         </div>
 
         <div class="grid-2">
-          <div class="field">
-            <label>Үнэ (¥)</label>
-            <input id="cnyPrice" type="number" value="45" oninput="calcPrice()" />
-          </div>
-          <div class="field">
-            <label>CN хүргэлт (¥)</label>
-            <input id="cnyShip" type="number" value="0" oninput="calcPrice()" />
-          </div>
-          <div class="field">
-            <label>Жин (кг)</label>
-            <input id="weightKg" type="number" step="0.1" value="0.5" oninput="calcPrice()" />
-          </div>
-          <div class="field">
-            <label>Ханш (₮/¥)</label>
-            <input id="rateMnt" type="number" value="485" oninput="calcPrice()" />
-          </div>
-          <div class="field">
-            <label>Олон улсын тээвэр (₮/кг)</label>
-            <input id="intlRate" type="number" value="14400" oninput="calcPrice()" />
-          </div>
-          <div class="field">
-            <label>Ашиг (%)</label>
-            <input id="marginPct" type="number" value="35" oninput="calcPrice()" />
-          </div>
+          <div class="field"><label>Үнэ (¥)</label><input id="cnyPrice" type="number" value="45" oninput="calcPrice()" /></div>
+          <div class="field"><label>CN хүргэлт (¥)</label><input id="cnyShip" type="number" value="0" oninput="calcPrice()" /></div>
+          <div class="field"><label>Жин (кг)</label><input id="weightKg" type="number" step="0.1" value="0.5" oninput="calcPrice()" /></div>
+          <div class="field"><label>Ханш (₮/¥)</label><input id="rateMnt" type="number" value="485" oninput="calcPrice()" /></div>
+          <div class="field"><label>Олон улсын тээвэр (₮/кг)</label><input id="intlRate" type="number" value="14400" oninput="calcPrice()" /></div>
+          <div class="field"><label>Ашиг (%)</label><input id="marginPct" type="number" value="35" oninput="calcPrice()" /></div>
         </div>
 
         <div class="calc">
@@ -163,11 +141,11 @@
         </div>
 
         <div class="field" style="margin-bottom:10px">
-          <label>Эцсийн зарах үнэ (₮ — гараар өөрчилж болно)</label>
+          <label>Эцсийн зарах үнэ (₮)</label>
           <input id="pPrice" type="number" placeholder="39500" />
         </div>
 
-        <button class="ok" style="width:100%" onclick="addProduct()">➕ Барааг дэлгүүрт хадгалах</button>
+        <button type="button" class="ok" style="width:100%" onclick="addProduct()">➕ Барааг дэлгүүрт хадгалах</button>
       </div>
 
       <h3 style="margin:16px 0 6px">📋 Бараанууд (<span id="prodCount">0</span>)</h3>
@@ -180,9 +158,9 @@
 </main>
 
 <nav class="bottom-nav">
-  <button onclick="showTab('shopSection')">🏠 Бараа</button>
-  <button onclick="showTab('cartSection')">🛒 Сагс</button>
-  <button onclick="showTab('adminSection')">👤 Админ</button>
+  <button type="button" onclick="showTab('shopSection')">🏠 Бараа</button>
+  <button type="button" onclick="showTab('cartSection')">🛒 Сагс</button>
+  <button type="button" onclick="showTab('adminSection')">👤 Админ</button>
 </nav>
 
 <div id="toast" class="toast hidden"></div>
@@ -197,23 +175,54 @@
     { id: 4, title: 'Зөөлөн даавуун худи', price: 69000, cat: 'Хувцас', platform: 'Taobao', img: '' }
   ];
 
+  function safeRead(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return Array.isArray(fallback) ? (Array.isArray(parsed) ? parsed : fallback) : (parsed || fallback);
+    } catch (_) {
+      return fallback;
+    }
+  }
+
   let activeCat = 'Бүгд';
-  let isAdmin = sessionStorage.getItem('onego_admin') === '1';
-  let products = JSON.parse(localStorage.getItem('onego_p') || 'null') || SEED;
-  let cart = JSON.parse(localStorage.getItem('onego_c') || '[]');
-  let orders = JSON.parse(localStorage.getItem('onego_o') || '[]');
+  let isAdmin = false;
+  try { isAdmin = sessionStorage.getItem('onego_admin') === '1'; } catch (_) {}
+  let products = safeRead('onego_p_v2', SEED);
+  let cart = safeRead('onego_c_v2', []);
+  let orders = safeRead('onego_o_v2', []);
 
   function save() {
-    localStorage.setItem('onego_p', JSON.stringify(products));
-    localStorage.setItem('onego_c', JSON.stringify(cart));
-    localStorage.setItem('onego_o', JSON.stringify(orders));
+    try {
+      localStorage.setItem('onego_p_v2', JSON.stringify(products));
+      localStorage.setItem('onego_c_v2', JSON.stringify(cart));
+      localStorage.setItem('onego_o_v2', JSON.stringify(orders));
+    } catch (_) {}
+  }
+
+  function resetStorage() {
+    try {
+      ['onego_p','onego_c','onego_o','onego_p_v2','onego_c_v2','onego_o_v2'].forEach(k => localStorage.removeItem(k));
+      sessionStorage.removeItem('onego_admin');
+    } catch (_) {}
+    products = [...SEED];
+    cart = [];
+    orders = [];
+    isAdmin = false;
+    renderCats();
+    renderProducts();
+    updateCount();
+    syncAdminView();
+    toast('Цэвэрлэгдлээ');
   }
 
   function toast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.remove('hidden');
-    setTimeout(() => t.classList.add('hidden'), 1800);
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 1800);
   }
 
   function showTab(id) {
@@ -227,30 +236,23 @@
 
   function renderCats() {
     document.getElementById('catBar').innerHTML = CATS.map(c =>
-      `<button class="${c === activeCat ? '' : 'light'} sm" onclick="setCat('${c}')">${c}</button>`
+      `<button type="button" class="${c === activeCat ? '' : 'light'} sm" onclick="setCat('${c}')">${c}</button>`
     ).join('');
   }
 
-  function setCat(c) {
-    activeCat = c;
-    renderCats();
-    renderProducts();
-  }
+  function setCat(c) { activeCat = c; renderCats(); renderProducts(); }
 
   function renderProducts() {
-    const q = document.getElementById('searchBox').value.trim().toLowerCase();
-    const list = products.filter(p =>
-      (activeCat === 'Бүгд' || p.cat === activeCat) &&
-      p.title.toLowerCase().includes(q)
-    );
+    const q = (document.getElementById('searchBox').value || '').trim().toLowerCase();
+    const list = products.filter(p => (activeCat === 'Бүгд' || p.cat === activeCat) && String(p.title || '').toLowerCase().includes(q));
     document.getElementById('productGrid').innerHTML = list.length
       ? list.map(p => `
         <div class="card">
           <div class="thumb">${p.img ? `<img src="${p.img}" alt="">` : (ICONS[p.cat] || '🛍️')}</div>
-          <div class="cat">${p.cat}${p.platform ? ' · ' + p.platform : ''}</div>
+          <div class="cat">${p.cat || ''}${p.platform ? ' · ' + p.platform : ''}</div>
           <div class="title">${p.title}</div>
-          <div class="price">${Number(p.price).toLocaleString()}₮</div>
-          <button class="sm" onclick="addToCart(${p.id})">+ Сагсанд нэмэх</button>
+          <div class="price">${Number(p.price || 0).toLocaleString()}₮</div>
+          <button type="button" class="sm" onclick="addToCart(${p.id})">+ Сагсанд нэмэх</button>
         </div>
       `).join('')
       : '<p style="color:var(--muted)">Бараа олдсонгүй.</p>';
@@ -260,11 +262,8 @@
     const p = products.find(x => x.id === id);
     if (!p) return;
     const found = cart.find(x => x.id === id);
-    if (found) found.qty++;
-    else cart.push({ ...p, qty: 1 });
-    save();
-    updateCount();
-    toast('Сагсанд нэмлээ');
+    if (found) found.qty++; else cart.push({ ...p, qty: 1 });
+    save(); updateCount(); toast('Сагсанд нэмлээ');
   }
 
   function changeQty(id, delta) {
@@ -272,29 +271,25 @@
     if (!found) return;
     found.qty += delta;
     if (found.qty <= 0) cart = cart.filter(x => x.id !== id);
-    save();
-    renderCart();
+    save(); renderCart();
   }
 
   function updateCount() {
-    document.getElementById('cartCount').textContent = cart.reduce((s, i) => s + i.qty, 0);
+    document.getElementById('cartCount').textContent = cart.reduce((s, i) => s + (i.qty || 1), 0);
   }
 
   function renderCart() {
     updateCount();
-    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const total = cart.reduce((s, i) => s + (i.price || 0) * (i.qty || 1), 0);
     document.getElementById('cartTotal').textContent = total.toLocaleString() + '₮';
     document.getElementById('cartItems').innerHTML = cart.length
       ? cart.map(i => `
         <div class="item">
-          <div>
-            <strong>${i.title}</strong><br>
-            <span style="color:var(--muted);font-size:13px">${(i.price * i.qty).toLocaleString()}₮</span>
-          </div>
+          <div><strong>${i.title}</strong><br><span style="color:var(--muted);font-size:13px">${((i.price || 0) * (i.qty || 1)).toLocaleString()}₮</span></div>
           <div style="display:flex;gap:6px;align-items:center">
-            <button class="light sm" onclick="changeQty(${i.id},-1)">−</button>
+            <button type="button" class="light sm" onclick="changeQty(${i.id},-1)">−</button>
             <strong>${i.qty}</strong>
-            <button class="light sm" onclick="changeQty(${i.id},1)">+</button>
+            <button type="button" class="light sm" onclick="changeQty(${i.id},1)">+</button>
           </div>
         </div>
       `).join('')
@@ -306,39 +301,33 @@
     const phone = document.getElementById('custPhone').value.trim();
     if (!cart.length) return toast('Эхлээд бараа сонгоно уу');
     if (!name || !phone) return toast('Нэр, утсаа оруулна уу');
-    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const total = cart.reduce((s, i) => s + (i.price || 0) * (i.qty || 1), 0);
     orders.unshift({ id: Date.now(), name, phone, total, items: cart.map(i => `${i.title}×${i.qty}`).join(', '), status: 'Шинэ' });
-    cart = [];
-    save();
+    cart = []; save();
     document.getElementById('custName').value = '';
     document.getElementById('custPhone').value = '';
-    renderCart();
-    toast('Захиалга амжилттай!');
+    renderCart(); toast('Захиалга амжилттай!');
   }
 
   function syncAdminView() {
     document.getElementById('adminLogin').classList.toggle('hidden', isAdmin);
     document.getElementById('adminBody').classList.toggle('hidden', !isAdmin);
     document.getElementById('logoutBtn').classList.toggle('hidden', !isAdmin);
-    if (isAdmin) {
-      calcPrice();
-      renderAdmin();
-    }
+    if (isAdmin) { calcPrice(); renderAdmin(); }
   }
 
   function loginAdmin() {
     const pass = document.getElementById('adminPass').value.trim();
     if (pass === '1234') {
       isAdmin = true;
-      sessionStorage.setItem('onego_admin', '1');
-      syncAdminView();
-      toast('Админ нэвтэрлээ');
+      try { sessionStorage.setItem('onego_admin', '1'); } catch (_) {}
+      syncAdminView(); toast('Админ нэвтэрлээ');
     } else toast('Нууц үг буруу (1234)');
   }
 
   function logoutAdmin() {
     isAdmin = false;
-    sessionStorage.removeItem('onego_admin');
+    try { sessionStorage.removeItem('onego_admin'); } catch (_) {}
     document.getElementById('adminPass').value = '';
     syncAdminView();
   }
@@ -349,17 +338,14 @@
     let platform = 'Taobao';
     if (/1688/i.test(url)) platform = '1688';
     else if (/pinduoduo|yangkeduo/i.test(url)) platform = 'Pinduoduo';
-
     const idMatch = url.match(/(\d{6,})/);
     const code = idMatch ? idMatch[1].slice(-5) : Math.floor(10000 + Math.random() * 90000);
-
     document.getElementById('pPlatform').value = platform;
     document.getElementById('pTitle').value = `${platform} бараа #${code}`;
     document.getElementById('cnyPrice').value = 48;
     document.getElementById('cnyShip').value = 5;
     document.getElementById('weightKg').value = 0.5;
-    calcPrice();
-    toast(`${platform}-аас татаж бөглөлөө`);
+    calcPrice(); toast(`${platform}-аас татаж бөглөлөө`);
   }
 
   function calcPrice() {
@@ -369,12 +355,9 @@
     const rate = Number(document.getElementById('rateMnt').value) || 485;
     const intl = Number(document.getElementById('intlRate').value) || 14400;
     const margin = Number(document.getElementById('marginPct').value) || 0;
-
     const baseMnt = Math.round((cny + cnShip) * rate);
     const shipMnt = Math.round(weight * intl);
-    const landed = baseMnt + shipMnt;
-    const sell = Math.round((landed * (1 + margin / 100)) / 500) * 500;
-
+    const sell = Math.round(((baseMnt + shipMnt) * (1 + margin / 100)) / 500) * 500;
     document.getElementById('calcCost').textContent = baseMnt.toLocaleString() + '₮';
     document.getElementById('calcShip').textContent = shipMnt.toLocaleString() + '₮';
     document.getElementById('calcSell').textContent = sell.toLocaleString() + '₮';
@@ -393,46 +376,26 @@
     document.getElementById('pTitle').value = '';
     document.getElementById('pImg').value = '';
     document.getElementById('importUrl').value = '';
-    renderProducts();
-    renderAdmin();
-    toast('Бараа дэлгүүрт нэмэгдлээ');
+    renderProducts(); renderAdmin(); toast('Бараа дэлгүүрт нэмэгдлээ');
   }
 
-  function delProduct(id) {
-    products = products.filter(p => p.id !== id);
-    save();
-    renderProducts();
-    renderAdmin();
-  }
-
-  function doneOrder(id) {
-    const o = orders.find(x => x.id === id);
-    if (o) o.status = 'Баталгаажсан';
-    save();
-    renderAdmin();
-  }
+  function delProduct(id) { products = products.filter(p => p.id !== id); save(); renderProducts(); renderAdmin(); }
+  function doneOrder(id) { const o = orders.find(x => x.id === id); if (o) o.status = 'Баталгаажсан'; save(); renderAdmin(); }
 
   function renderAdmin() {
     document.getElementById('prodCount').textContent = products.length;
     document.getElementById('orderCount').textContent = orders.length;
-
     document.getElementById('adminProducts').innerHTML = products.map(p => `
       <div class="item">
-        <span>${p.title} <small style="color:var(--muted)">(${p.platform || p.cat})</small> — <strong>${Number(p.price).toLocaleString()}₮</strong></span>
-        <button class="light sm" onclick="delProduct(${p.id})">Устгах</button>
+        <span>${p.title} <small style="color:var(--muted)">(${p.platform || p.cat})</small> — <strong>${Number(p.price || 0).toLocaleString()}₮</strong></span>
+        <button type="button" class="light sm" onclick="delProduct(${p.id})">Устгах</button>
       </div>
     `).join('');
-
     document.getElementById('adminOrders').innerHTML = orders.length
       ? orders.map(o => `
         <div class="item">
-          <div>
-            <strong>${o.name}</strong> (${o.phone})<br>
-            <span style="font-size:13px;color:var(--muted)">${o.items} — ${o.total.toLocaleString()}₮</span>
-          </div>
-          ${o.status === 'Шинэ'
-            ? `<button class="ok sm" onclick="doneOrder(${o.id})">Батлах</button>`
-            : `<span style="color:var(--ok);font-size:13px;font-weight:600">✓ ${o.status}</span>`}
+          <div><strong>${o.name}</strong> (${o.phone})<br><span style="font-size:13px;color:var(--muted)">${o.items} — ${Number(o.total || 0).toLocaleString()}₮</span></div>
+          ${o.status === 'Шинэ' ? `<button type="button" class="ok sm" onclick="doneOrder(${o.id})">Батлах</button>` : `<span style="color:var(--ok);font-size:13px;font-weight:600">✓ ${o.status}</span>`}
         </div>
       `).join('')
       : 'Захиалга алга.';

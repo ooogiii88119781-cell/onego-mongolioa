@@ -5,35 +5,41 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ONEGO Mongolia</title>
   <style>
-    :root { --bg:#f5f6f8; --card:#fff; --ink:#111827; --muted:#6b7280; --brand:#e11d48; --ok:#16a34a; }
+    :root { --bg:#f5f6f8; --card:#fff; --ink:#111827; --muted:#6b7280; --brand:#e11d48; --ok:#16a34a; --border:#e5e7eb; }
     * { box-sizing: border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink); padding-bottom:76px; }
-    header { position:sticky; top:0; background:#fff; border-bottom:1px solid #e5e7eb; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; z-index:20; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink); padding-bottom:80px; }
+    header { position:sticky; top:0; background:#fff; border-bottom:1px solid var(--border); padding:12px 16px; display:flex; align-items:center; justify-content:space-between; z-index:20; }
     .brand { font-weight:800; font-size:18px; letter-spacing:.3px; }
     .brand span { color:var(--brand); }
     .hbtns { display:flex; gap:8px; }
     button, input, select { font:inherit; border-radius:10px; border:1px solid #d1d5db; padding:9px 12px; }
     button { border:none; background:var(--ink); color:#fff; cursor:pointer; font-weight:600; }
-    button.light { background:#f3f4f6; color:var(--ink); border:1px solid #e5e7eb; }
+    button.light { background:#f3f4f6; color:var(--ink); border:1px solid var(--border); }
     button.brand { background:var(--brand); }
     button.ok { background:var(--ok); }
-    button.sm { padding:5px 10px; font-size:13px; border-radius:8px; }
+    button.sm { padding:6px 10px; font-size:13px; border-radius:8px; }
     main { max-width:960px; margin:0 auto; padding:14px; }
     .search { width:100%; background:#fff; margin-bottom:10px; }
     .cats { display:flex; gap:8px; overflow-x:auto; padding-bottom:8px; margin-bottom:10px; }
     .cats button { white-space:nowrap; }
     .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; }
-    .card { background:var(--card); border:1px solid #e5e7eb; border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:6px; }
-    .thumb { height:100px; background:#f3f4f6; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:36px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:6px; }
+    .thumb { height:110px; background:#f3f4f6; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:36px; overflow:hidden; }
+    .thumb img { width:100%; height:100%; object-fit:cover; }
     .cat { font-size:12px; color:var(--muted); }
     .title { font-weight:600; font-size:14px; line-height:1.3; flex:1; }
     .price { font-weight:800; font-size:16px; }
-    .panel { background:#fff; border:1px solid #e5e7eb; border-radius:14px; padding:16px; margin-top:14px; }
+    .panel { background:#fff; border:1px solid var(--border); border-radius:14px; padding:16px; margin-top:14px; }
+    .box { background:#f9fafb; border:1px solid var(--border); border-radius:12px; padding:12px; margin:12px 0; }
     .row { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
     .row > input, .row > select { flex:1; min-width:120px; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; margin:8px 0; }
+    .field label { display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }
+    .field input, .field select { width:100%; background:#fff; }
+    .calc { background:#fff; border:1px solid var(--border); border-radius:10px; padding:10px; font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:10px 0; }
     .item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid #f0f1f3; }
     .hidden { display:none !important; }
-    .bottom-nav { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid #e5e7eb; display:flex; justify-content:space-around; padding:8px 0; z-index:20; }
+    .bottom-nav { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:8px 0; z-index:20; }
     .bottom-nav button { background:transparent; color:var(--ink); font-size:12px; font-weight:600; padding:4px 12px; }
     .toast { position:fixed; bottom:74px; left:50%; transform:translateX(-50%); background:#111827; color:#fff; padding:8px 14px; border-radius:20px; font-size:13px; z-index:30; }
   </style>
@@ -44,19 +50,19 @@
   <div class="brand">ONE<span>GO</span></div>
   <div class="hbtns">
     <button class="light sm" onclick="showTab('cartSection')">🛒 <span id="cartCount">0</span></button>
-    <button class="light sm" onclick="showTab('adminSection')">Админ</button>
+    <button class="light sm" onclick="showTab('adminSection')">👤 Админ</button>
   </div>
 </header>
 
 <main>
-  <!-- Барааны хэсэг -->
+  <!-- Дэлгүүр -->
   <section id="shopSection">
     <input id="searchBox" class="search" placeholder="Бараа хайх..." oninput="renderProducts()" />
     <div class="cats" id="catBar"></div>
     <div class="grid" id="productGrid"></div>
   </section>
 
-  <!-- Сагс ба захиалга -->
+  <!-- Сагс -->
   <section id="cartSection" class="panel hidden">
     <h2 style="margin:0 0 10px">🛒 Миний сагс</h2>
     <div id="cartItems" style="color:var(--muted)">Сагс хоосон байна.</div>
@@ -68,32 +74,106 @@
     <button class="brand" style="width:100%" onclick="submitOrder()">Захиалга илгээх</button>
   </section>
 
-  <!-- Админ хэсэг -->
+  <!-- Админ -->
   <section id="adminSection" class="panel hidden">
-    <h2 style="margin:0 0 10px">👤 Админ</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h2 style="margin:0">👤 Админ удирдлага</h2>
+      <button id="logoutBtn" class="light sm hidden" onclick="logoutAdmin()">Гарах</button>
+    </div>
+
     <div id="adminLogin" class="row">
-      <input id="adminPass" type="password" placeholder="Нууц үг (1234)" />
+      <input id="adminPass" type="password" placeholder="Нууц үг (1234)" onkeydown="if(event.key==='Enter') loginAdmin()" />
       <button onclick="loginAdmin()">Нэвтрэх</button>
     </div>
 
     <div id="adminBody" class="hidden">
-      <h3 style="margin:12px 0 6px">➕ Бараа нэмэх</h3>
-      <div class="row">
-        <input id="pTitle" placeholder="Барааны нэр" />
-        <input id="pPrice" type="number" placeholder="Үнэ (₮)" />
-        <select id="pCat">
-          <option>Гэр ахуй</option>
-          <option>Гоо сайхан</option>
-          <option>Цахилгаан</option>
-          <option>Хувцас</option>
-        </select>
-      </div>
-      <button class="ok" style="width:100%" onclick="addProduct()">Бараа хадгалах</button>
+      <!-- Бараа татах хэсэг -->
+      <div class="box">
+        <h3 style="margin:0 0 8px">🔗 Бараа татах (Taobao · 1688 · Pinduoduo)</h3>
+        <div class="row">
+          <input id="importUrl" placeholder="Taobao / 1688 / Pinduoduo линк эсвэл ID оруулах..." />
+          <button class="brand" onclick="fetchProduct()">Татах</button>
+        </div>
+        <div style="font-size:12px;color:var(--muted)">
+          Линк оруулаад «Татах» дарахад доорх талбарт мэдээлэл болон төгрөгийн үнэ автоматаар бодогдоно.
+        </div>
 
-      <h3 style="margin:16px 0 6px">📋 Бараанууд</h3>
+        <div class="grid-2" style="margin-top:10px">
+          <div class="field">
+            <label>Платформ</label>
+            <select id="pPlatform">
+              <option>Taobao</option>
+              <option>1688</option>
+              <option>Pinduoduo</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Ангилал</label>
+            <select id="pCat">
+              <option>Гэр ахуй</option>
+              <option>Гоо сайхан</option>
+              <option>Цахилгаан</option>
+              <option>Хувцас</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field" style="grid-column:1/-1">
+            <label>Барааны нэр</label>
+            <input id="pTitle" placeholder="Жишээ: Ухаалаг термостат аяга" />
+          </div>
+          <div class="field" style="grid-column:1/-1">
+            <label>Зургийн линк (заавал биш)</label>
+            <input id="pImg" placeholder="https://..." />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Үнэ (¥)</label>
+            <input id="cnyPrice" type="number" value="45" oninput="calcPrice()" />
+          </div>
+          <div class="field">
+            <label>CN хүргэлт (¥)</label>
+            <input id="cnyShip" type="number" value="0" oninput="calcPrice()" />
+          </div>
+          <div class="field">
+            <label>Жин (кг)</label>
+            <input id="weightKg" type="number" step="0.1" value="0.5" oninput="calcPrice()" />
+          </div>
+          <div class="field">
+            <label>Ханш (₮/¥)</label>
+            <input id="rateMnt" type="number" value="485" oninput="calcPrice()" />
+          </div>
+          <div class="field">
+            <label>Олон улсын тээвэр (₮/кг)</label>
+            <input id="intlRate" type="number" value="14400" oninput="calcPrice()" />
+          </div>
+          <div class="field">
+            <label>Ашиг (%)</label>
+            <input id="marginPct" type="number" value="35" oninput="calcPrice()" />
+          </div>
+        </div>
+
+        <div class="calc">
+          <span>Өртөг: <strong id="calcCost">0₮</strong></span>
+          <span>Тээвэр: <strong id="calcShip">0₮</strong></span>
+          <span>Зарах үнэ: <strong id="calcSell" style="color:var(--brand)">0₮</strong></span>
+        </div>
+
+        <div class="field" style="margin-bottom:10px">
+          <label>Эцсийн зарах үнэ (₮ — гараар өөрчилж болно)</label>
+          <input id="pPrice" type="number" placeholder="39500" />
+        </div>
+
+        <button class="ok" style="width:100%" onclick="addProduct()">➕ Барааг дэлгүүрт хадгалах</button>
+      </div>
+
+      <h3 style="margin:16px 0 6px">📋 Бараанууд (<span id="prodCount">0</span>)</h3>
       <div id="adminProducts"></div>
 
-      <h3 style="margin:16px 0 6px">📦 Захиалгууд</h3>
+      <h3 style="margin:16px 0 6px">📦 Захиалгууд (<span id="orderCount">0</span>)</h3>
       <div id="adminOrders" style="color:var(--muted)">Захиалга алга.</div>
     </div>
   </section>
@@ -111,5 +191,256 @@
   const CATS = ['Бүгд', 'Гэр ахуй', 'Гоо сайхан', 'Цахилгаан', 'Хувцас'];
   const ICONS = { 'Гэр ахуй': '🏠', 'Гоо сайхан': '✨', 'Цахилгаан': '🔌', 'Хувцас': '👕' };
   const SEED = [
-    { id: 1, title: 'Ухаалаг термостат аяга', price: 38500, cat: 'Гэр ахуй' },
-    { id
+    { id: 1, title: 'Ухаалаг термостат аяга', price: 38500, cat: 'Гэр ахуй', platform: '1688', img: '' },
+    { id: 2, title: 'Мини LED толь', price: 29000, cat: 'Гоо сайхан', platform: 'Taobao', img: '' },
+    { id: 3, title: 'Утасгүй мини сэнс', price: 45000, cat: 'Цахилгаан', platform: 'Pinduoduo', img: '' },
+    { id: 4, title: 'Зөөлөн даавуун худи', price: 69000, cat: 'Хувцас', platform: 'Taobao', img: '' }
+  ];
+
+  let activeCat = 'Бүгд';
+  let isAdmin = sessionStorage.getItem('onego_admin') === '1';
+  let products = JSON.parse(localStorage.getItem('onego_p') || 'null') || SEED;
+  let cart = JSON.parse(localStorage.getItem('onego_c') || '[]');
+  let orders = JSON.parse(localStorage.getItem('onego_o') || '[]');
+
+  function save() {
+    localStorage.setItem('onego_p', JSON.stringify(products));
+    localStorage.setItem('onego_c', JSON.stringify(cart));
+    localStorage.setItem('onego_o', JSON.stringify(orders));
+  }
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    setTimeout(() => t.classList.add('hidden'), 1800);
+  }
+
+  function showTab(id) {
+    ['shopSection', 'cartSection', 'adminSection'].forEach(s => {
+      document.getElementById(s).classList.toggle('hidden', s !== id);
+    });
+    if (id === 'cartSection') renderCart();
+    if (id === 'adminSection') syncAdminView();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderCats() {
+    document.getElementById('catBar').innerHTML = CATS.map(c =>
+      `<button class="${c === activeCat ? '' : 'light'} sm" onclick="setCat('${c}')">${c}</button>`
+    ).join('');
+  }
+
+  function setCat(c) {
+    activeCat = c;
+    renderCats();
+    renderProducts();
+  }
+
+  function renderProducts() {
+    const q = document.getElementById('searchBox').value.trim().toLowerCase();
+    const list = products.filter(p =>
+      (activeCat === 'Бүгд' || p.cat === activeCat) &&
+      p.title.toLowerCase().includes(q)
+    );
+    document.getElementById('productGrid').innerHTML = list.length
+      ? list.map(p => `
+        <div class="card">
+          <div class="thumb">${p.img ? `<img src="${p.img}" alt="">` : (ICONS[p.cat] || '🛍️')}</div>
+          <div class="cat">${p.cat}${p.platform ? ' · ' + p.platform : ''}</div>
+          <div class="title">${p.title}</div>
+          <div class="price">${Number(p.price).toLocaleString()}₮</div>
+          <button class="sm" onclick="addToCart(${p.id})">+ Сагсанд нэмэх</button>
+        </div>
+      `).join('')
+      : '<p style="color:var(--muted)">Бараа олдсонгүй.</p>';
+  }
+
+  function addToCart(id) {
+    const p = products.find(x => x.id === id);
+    if (!p) return;
+    const found = cart.find(x => x.id === id);
+    if (found) found.qty++;
+    else cart.push({ ...p, qty: 1 });
+    save();
+    updateCount();
+    toast('Сагсанд нэмлээ');
+  }
+
+  function changeQty(id, delta) {
+    const found = cart.find(x => x.id === id);
+    if (!found) return;
+    found.qty += delta;
+    if (found.qty <= 0) cart = cart.filter(x => x.id !== id);
+    save();
+    renderCart();
+  }
+
+  function updateCount() {
+    document.getElementById('cartCount').textContent = cart.reduce((s, i) => s + i.qty, 0);
+  }
+
+  function renderCart() {
+    updateCount();
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    document.getElementById('cartTotal').textContent = total.toLocaleString() + '₮';
+    document.getElementById('cartItems').innerHTML = cart.length
+      ? cart.map(i => `
+        <div class="item">
+          <div>
+            <strong>${i.title}</strong><br>
+            <span style="color:var(--muted);font-size:13px">${(i.price * i.qty).toLocaleString()}₮</span>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <button class="light sm" onclick="changeQty(${i.id},-1)">−</button>
+            <strong>${i.qty}</strong>
+            <button class="light sm" onclick="changeQty(${i.id},1)">+</button>
+          </div>
+        </div>
+      `).join('')
+      : 'Сагс хоосон байна.';
+  }
+
+  function submitOrder() {
+    const name = document.getElementById('custName').value.trim();
+    const phone = document.getElementById('custPhone').value.trim();
+    if (!cart.length) return toast('Эхлээд бараа сонгоно уу');
+    if (!name || !phone) return toast('Нэр, утсаа оруулна уу');
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    orders.unshift({ id: Date.now(), name, phone, total, items: cart.map(i => `${i.title}×${i.qty}`).join(', '), status: 'Шинэ' });
+    cart = [];
+    save();
+    document.getElementById('custName').value = '';
+    document.getElementById('custPhone').value = '';
+    renderCart();
+    toast('Захиалга амжилттай!');
+  }
+
+  function syncAdminView() {
+    document.getElementById('adminLogin').classList.toggle('hidden', isAdmin);
+    document.getElementById('adminBody').classList.toggle('hidden', !isAdmin);
+    document.getElementById('logoutBtn').classList.toggle('hidden', !isAdmin);
+    if (isAdmin) {
+      calcPrice();
+      renderAdmin();
+    }
+  }
+
+  function loginAdmin() {
+    const pass = document.getElementById('adminPass').value.trim();
+    if (pass === '1234') {
+      isAdmin = true;
+      sessionStorage.setItem('onego_admin', '1');
+      syncAdminView();
+      toast('Админ нэвтэрлээ');
+    } else toast('Нууц үг буруу (1234)');
+  }
+
+  function logoutAdmin() {
+    isAdmin = false;
+    sessionStorage.removeItem('onego_admin');
+    document.getElementById('adminPass').value = '';
+    syncAdminView();
+  }
+
+  function fetchProduct() {
+    const url = document.getElementById('importUrl').value.trim();
+    if (!url) return toast('Линк эсвэл ID оруулна уу');
+    let platform = 'Taobao';
+    if (/1688/i.test(url)) platform = '1688';
+    else if (/pinduoduo|yangkeduo/i.test(url)) platform = 'Pinduoduo';
+
+    const idMatch = url.match(/(\d{6,})/);
+    const code = idMatch ? idMatch[1].slice(-5) : Math.floor(10000 + Math.random() * 90000);
+
+    document.getElementById('pPlatform').value = platform;
+    document.getElementById('pTitle').value = `${platform} бараа #${code}`;
+    document.getElementById('cnyPrice').value = 48;
+    document.getElementById('cnyShip').value = 5;
+    document.getElementById('weightKg').value = 0.5;
+    calcPrice();
+    toast(`${platform}-аас татаж бөглөлөө`);
+  }
+
+  function calcPrice() {
+    const cny = Number(document.getElementById('cnyPrice').value) || 0;
+    const cnShip = Number(document.getElementById('cnyShip').value) || 0;
+    const weight = Number(document.getElementById('weightKg').value) || 0;
+    const rate = Number(document.getElementById('rateMnt').value) || 485;
+    const intl = Number(document.getElementById('intlRate').value) || 14400;
+    const margin = Number(document.getElementById('marginPct').value) || 0;
+
+    const baseMnt = Math.round((cny + cnShip) * rate);
+    const shipMnt = Math.round(weight * intl);
+    const landed = baseMnt + shipMnt;
+    const sell = Math.round((landed * (1 + margin / 100)) / 500) * 500;
+
+    document.getElementById('calcCost').textContent = baseMnt.toLocaleString() + '₮';
+    document.getElementById('calcShip').textContent = shipMnt.toLocaleString() + '₮';
+    document.getElementById('calcSell').textContent = sell.toLocaleString() + '₮';
+    document.getElementById('pPrice').value = sell;
+  }
+
+  function addProduct() {
+    const title = document.getElementById('pTitle').value.trim();
+    const price = Number(document.getElementById('pPrice').value);
+    const cat = document.getElementById('pCat').value;
+    const platform = document.getElementById('pPlatform').value;
+    const img = document.getElementById('pImg').value.trim();
+    if (!title || !price) return toast('Нэр, үнээ оруулна уу');
+    products.unshift({ id: Date.now(), title, price, cat, platform, img });
+    save();
+    document.getElementById('pTitle').value = '';
+    document.getElementById('pImg').value = '';
+    document.getElementById('importUrl').value = '';
+    renderProducts();
+    renderAdmin();
+    toast('Бараа дэлгүүрт нэмэгдлээ');
+  }
+
+  function delProduct(id) {
+    products = products.filter(p => p.id !== id);
+    save();
+    renderProducts();
+    renderAdmin();
+  }
+
+  function doneOrder(id) {
+    const o = orders.find(x => x.id === id);
+    if (o) o.status = 'Баталгаажсан';
+    save();
+    renderAdmin();
+  }
+
+  function renderAdmin() {
+    document.getElementById('prodCount').textContent = products.length;
+    document.getElementById('orderCount').textContent = orders.length;
+
+    document.getElementById('adminProducts').innerHTML = products.map(p => `
+      <div class="item">
+        <span>${p.title} <small style="color:var(--muted)">(${p.platform || p.cat})</small> — <strong>${Number(p.price).toLocaleString()}₮</strong></span>
+        <button class="light sm" onclick="delProduct(${p.id})">Устгах</button>
+      </div>
+    `).join('');
+
+    document.getElementById('adminOrders').innerHTML = orders.length
+      ? orders.map(o => `
+        <div class="item">
+          <div>
+            <strong>${o.name}</strong> (${o.phone})<br>
+            <span style="font-size:13px;color:var(--muted)">${o.items} — ${o.total.toLocaleString()}₮</span>
+          </div>
+          ${o.status === 'Шинэ'
+            ? `<button class="ok sm" onclick="doneOrder(${o.id})">Батлах</button>`
+            : `<span style="color:var(--ok);font-size:13px;font-weight:600">✓ ${o.status}</span>`}
+        </div>
+      `).join('')
+      : 'Захиалга алга.';
+  }
+
+  renderCats();
+  renderProducts();
+  updateCount();
+</script>
+</body>
+</html>
